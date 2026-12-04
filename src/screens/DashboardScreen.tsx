@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import BottomNav, { NavTab } from '../components/BottomNav';
+import BottomNav, { NavTab, TAB_ROUTES } from '../components/BottomNav';
 import HeartIcon from '../components/HeartIcon';
 import WeekStrip from '../components/WeekStrip';
 import { getPunchLabel, punchCodeForStance } from '../data/punchNotation';
@@ -58,19 +58,11 @@ export default function DashboardScreen({ navigation }: Props) {
   );
 
   const handleTabPress = (tab: NavTab) => {
-    if (tab === 'browse') {
-      navigation.navigate('WorkoutList');
+    if (tab === 'home') {
+      setActiveTab(tab);
       return;
     }
-    if (tab === 'progress') {
-      navigation.navigate('Stats');
-      return;
-    }
-    if (tab === 'menu') {
-      navigation.navigate('Menu');
-      return;
-    }
-    setActiveTab(tab);
+    navigation.navigate(TAB_ROUTES[tab]);
   };
 
   return (

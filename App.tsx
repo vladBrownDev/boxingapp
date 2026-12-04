@@ -8,6 +8,8 @@ import MenuScreen from './src/screens/MenuScreen';
 import SplashScreen from './src/screens/SplashScreen';
 import StanceScreen from './src/screens/StanceScreen';
 import StatsScreen from './src/screens/StatsScreen';
+import TimerRunScreen from './src/screens/TimerRunScreen';
+import TimerScreen from './src/screens/TimerScreen';
 import TrainingScheduleScreen from './src/screens/TrainingScheduleScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import WorkoutEditorScreen from './src/screens/WorkoutEditorScreen';
@@ -43,6 +45,8 @@ export default function App() {
             <Stack.Screen name="WorkoutSetup" component={WorkoutSetupScreen} />
             <Stack.Screen name="WorkoutEditor" component={WorkoutEditorScreen} />
             <Stack.Screen name="WorkoutPlayer" component={WorkoutPlayerScreen} />
+            <Stack.Screen name="Timer" component={TimerScreen} />
+            <Stack.Screen name="TimerRun" component={TimerRunScreen} />
           </Stack.Navigator>
         </NavigationContainer>
         </StanceProvider>

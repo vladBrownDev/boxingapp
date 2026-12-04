@@ -15,6 +15,7 @@ const en = {
   'nav.browse': 'Browse',
   'nav.progress': 'Progress',
   'nav.menu': 'Menu',
+  'nav.timer': 'Timer',
 
   'splash.tagline': 'Forge Your Boxing Skills',
 
@@ -158,6 +159,14 @@ const en = {
   'player.doneSubtitle': '{{rounds}} rounds · {{name}}',
   'player.doneBtn': 'Done',
 
+  'timer.title': 'Round Timer',
+  'timer.roundTime': 'Round time',
+  'timer.restTime': 'Rest time',
+  'timer.rounds': 'Rounds',
+  'timer.start': 'Start timer',
+  'timer.doneTitle': 'Rounds Complete!',
+  'timer.doneSubtitle': '{{rounds}} rounds · {{duration}}',
+
   'menu.title': 'Menu',
   'menu.subtitle': 'Preferences & settings',
   'menu.preferences': 'Preferences',
@@ -270,6 +279,7 @@ const es: Dict = {
   'nav.browse': 'Explorar',
   'nav.progress': 'Progreso',
   'nav.menu': 'Menú',
+  'nav.timer': 'Temporizador',
 
   'splash.tagline': 'Forja tus habilidades de boxeo',
 
@@ -413,6 +423,14 @@ const es: Dict = {
   'player.doneSubtitle': '{{rounds}} asaltos · {{name}}',
   'player.doneBtn': 'Listo',
 
+  'timer.title': 'Temporizador de asaltos',
+  'timer.roundTime': 'Tiempo de asalto',
+  'timer.restTime': 'Tiempo de descanso',
+  'timer.rounds': 'Asaltos',
+  'timer.start': 'Iniciar temporizador',
+  'timer.doneTitle': '¡Asaltos completados!',
+  'timer.doneSubtitle': '{{rounds}} asaltos · {{duration}}',
+
   'menu.title': 'Menú',
   'menu.subtitle': 'Preferencias y ajustes',
   'menu.preferences': 'Preferencias',
@@ -521,6 +539,7 @@ const fr: Dict = {
   'nav.browse': 'Explorer',
   'nav.progress': 'Progrès',
   'nav.menu': 'Menu',
+  'nav.timer': 'Minuteur',
 
   'splash.tagline': 'Forgez vos compétences en boxe',
 
@@ -664,6 +683,14 @@ const fr: Dict = {
   'player.doneSubtitle': '{{rounds}} rounds · {{name}}',
   'player.doneBtn': 'Terminé',
 
+  'timer.title': 'Minuteur de rounds',
+  'timer.roundTime': 'Durée du round',
+  'timer.restTime': 'Durée du repos',
+  'timer.rounds': 'Rounds',
+  'timer.start': 'Lancer le minuteur',
+  'timer.doneTitle': 'Rounds terminés !',
+  'timer.doneSubtitle': '{{rounds}} rounds · {{duration}}',
+
   'menu.title': 'Menu',
   'menu.subtitle': 'Préférences et paramètres',
   'menu.preferences': 'Préférences',
@@ -772,6 +799,7 @@ const de: Dict = {
   'nav.browse': 'Entdecken',
   'nav.progress': 'Fortschritt',
   'nav.menu': 'Menü',
+  'nav.timer': 'Timer',
 
   'splash.tagline': 'Schmiede deine Box-Fähigkeiten',
 
@@ -915,6 +943,14 @@ const de: Dict = {
   'player.doneSubtitle': '{{rounds}} Runden · {{name}}',
   'player.doneBtn': 'Fertig',
 
+  'timer.title': 'Rundentimer',
+  'timer.roundTime': 'Rundenzeit',
+  'timer.restTime': 'Pausenzeit',
+  'timer.rounds': 'Runden',
+  'timer.start': 'Timer starten',
+  'timer.doneTitle': 'Runden geschafft!',
+  'timer.doneSubtitle': '{{rounds}} Runden · {{duration}}',
+
   'menu.title': 'Menü',
   'menu.subtitle': 'Einstellungen & Präferenzen',
   'menu.preferences': 'Einstellungen',
@@ -1023,6 +1059,7 @@ const ru: Dict = {
   'nav.browse': 'Тренировки',
   'nav.progress': 'Прогресс',
   'nav.menu': 'Меню',
+  'nav.timer': 'Таймер',
 
   'splash.tagline': 'Куй свои навыки бокса',
 
@@ -1165,6 +1202,14 @@ const ru: Dict = {
   'player.doneTitle': 'Тренировка завершена!',
   'player.doneSubtitle': '{{rounds}} раундов · {{name}}',
   'player.doneBtn': 'Готово',
+
+  'timer.title': 'Таймер раундов',
+  'timer.roundTime': 'Время раунда',
+  'timer.restTime': 'Время отдыха',
+  'timer.rounds': 'Раунды',
+  'timer.start': 'Запустить таймер',
+  'timer.doneTitle': 'Раунды завершены!',
+  'timer.doneSubtitle': 'Раундов: {{rounds}} · {{duration}}',
 
   'menu.title': 'Меню',
   'menu.subtitle': 'Настройки и предпочтения',

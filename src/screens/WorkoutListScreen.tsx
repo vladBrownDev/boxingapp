@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import BottomNav, { NavTab } from '../components/BottomNav';
+import BottomNav, { NavTab, TAB_ROUTES } from '../components/BottomNav';
 import { getComboName } from '../data/combos';
 import {
   countRounds,
@@ -27,19 +27,11 @@ export default function WorkoutListScreen({ navigation }: Props) {
   const customWorkouts = useCustomWorkouts();
 
   const handleTabPress = (tab: NavTab) => {
-    if (tab === 'home') {
-      navigation.navigate('Dashboard');
+    if (tab === 'browse') {
+      setActiveTab(tab);
       return;
     }
-    if (tab === 'progress') {
-      navigation.navigate('Stats');
-      return;
-    }
-    if (tab === 'menu') {
-      navigation.navigate('Menu');
-      return;
-    }
-    setActiveTab(tab);
+    navigation.navigate(TAB_ROUTES[tab]);
   };
 
   return (

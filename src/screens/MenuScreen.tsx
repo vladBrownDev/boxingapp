@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import BottomNav, { NavTab } from '../components/BottomNav';
+import BottomNav, { NavTab, TAB_ROUTES } from '../components/BottomNav';
 import WeekdayPicker from '../components/WeekdayPicker';
 import { useTranslation } from '../i18n/LanguageContext';
 import { RootStackParamList } from '../navigation/types';
@@ -100,19 +100,11 @@ export default function MenuScreen({ navigation }: Props) {
   };
 
   const handleTabPress = (tab: NavTab) => {
-    if (tab === 'home') {
-      navigation.navigate('Dashboard');
+    if (tab === 'menu') {
+      setActiveTab(tab);
       return;
     }
-    if (tab === 'browse') {
-      navigation.navigate('WorkoutList');
-      return;
-    }
-    if (tab === 'progress') {
-      navigation.navigate('Stats');
-      return;
-    }
-    setActiveTab(tab);
+    navigation.navigate(TAB_ROUTES[tab]);
   };
 
   return (

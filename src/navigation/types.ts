@@ -1,3 +1,4 @@
+import { RoundTimerConfig } from '../data/roundTimer';
 import { Workout } from '../data/workouts';
 import { WorkoutRunConfig } from '../screens/WorkoutSetupScreen';
 
@@ -15,4 +16,6 @@ export type RootStackParamList = {
   /** No workout = create a new one; with a custom workout = edit it. */
   WorkoutEditor: { workout?: Workout } | undefined;
   WorkoutPlayer: { workout: Workout; config: WorkoutRunConfig };
+  Timer: undefined;
+  TimerRun: { config: RoundTimerConfig };
 };

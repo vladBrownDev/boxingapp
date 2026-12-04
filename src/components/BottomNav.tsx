@@ -5,11 +5,22 @@ import HomeIcon from '../media/home.svg';
 import WorkoutsIcon from '../media/workouts.svg';
 import StatsIcon from '../media/stats.svg';
 import MenuIcon from '../media/menu.svg';
+import TimerIcon from '../media/timer.svg';
 import { TranslationKey } from '../i18n/translations';
+import type { RootStackParamList } from '../navigation/types';
 import { useTranslation } from '../i18n/LanguageContext';
 import { colors } from '../theme';
 
-export type NavTab = 'home' | 'browse' | 'progress' | 'menu';
+export type NavTab = 'home' | 'browse' | 'timer' | 'progress' | 'menu';
+
+/** The screen each tab opens. */
+export const TAB_ROUTES: Record<NavTab, 'Dashboard' | 'WorkoutList' | 'Timer' | 'Stats' | 'Menu'> = {
+  home: 'Dashboard',
+  browse: 'WorkoutList',
+  timer: 'Timer',
+  progress: 'Stats',
+  menu: 'Menu',
+} satisfies Record<NavTab, keyof RootStackParamList>;
 
 // The active tab is marked by brightness alone; red stays on training data.
 const ACTIVE_COLOR = colors.text;
@@ -18,6 +29,7 @@ const INACTIVE_COLOR = colors.faint;
 const TABS: { key: NavTab; labelKey: TranslationKey; Icon: React.FC<{ width: number; height: number; color: string }> }[] = [
   { key: 'home',     labelKey: 'nav.home',     Icon: HomeIcon },
   { key: 'browse',   labelKey: 'nav.browse',   Icon: WorkoutsIcon },
+  { key: 'timer',    labelKey: 'nav.timer',    Icon: TimerIcon },
   { key: 'progress', labelKey: 'nav.progress', Icon: StatsIcon },
   { key: 'menu',     labelKey: 'nav.menu',     Icon: MenuIcon },
 ];
@@ -46,7 +58,11 @@ export default function BottomNav({ active, onPress }: Props) {
               accessibilityState={{ selected: isActive }}
               activeOpacity={0.7}>
               <Icon width={22} height={22} color={isActive ? ACTIVE_COLOR : INACTIVE_COLOR} />
-              <Text style={[styles.label, isActive && styles.labelActive]}>
+              <Text
+                style={[styles.label, isActive && styles.labelActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}>
                 {t(labelKey)}
               </Text>
             </TouchableOpacity>
@@ -74,6 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 10,
     paddingBottom: 4,
+    paddingHorizontal: 2,
     gap: 3,
   },
   label: {
