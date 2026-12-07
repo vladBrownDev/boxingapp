@@ -22,7 +22,7 @@ export default function WelcomeScreen({ navigation }: Props) {
 
   const continueIntoApp = async () => {
     const trainingDays = await loadTrainingDays();
-    navigation.reset({ index: 0, routes: [{ name: trainingDays ? 'Dashboard' : 'TrainingSchedule' }] });
+    navigation.reset({ index: 0, routes: [{ name: trainingDays ? 'Tabs' : 'TrainingSchedule' }] });
   };
 
   const handleStartFree = async () => {

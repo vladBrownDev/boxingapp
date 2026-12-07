@@ -1,6 +1,7 @@
 import React from 'react';
 import { StatusBar } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import DashboardScreen from './src/screens/DashboardScreen';
@@ -19,9 +20,39 @@ import WorkoutSetupScreen from './src/screens/WorkoutSetupScreen';
 import { LanguageProvider } from './src/i18n/LanguageContext';
 import NotificationSync from './src/notifications/NotificationSync';
 import { StanceProvider } from './src/stance/StanceContext';
-import { RootStackParamList } from './src/navigation/types';
+import BottomNav, { ROUTE_TABS, TAB_ROUTES } from './src/components/BottomNav';
+import { RootStackParamList, TabParamList } from './src/navigation/types';
+import { colors } from './src/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const Tab = createBottomTabNavigator<TabParamList>();
+
+function renderTabBar({ state, navigation }: BottomTabBarProps) {
+  return (
+    <BottomNav
+      active={ROUTE_TABS[state.routes[state.index].name as keyof TabParamList]}
+      onPress={tab => navigation.navigate(TAB_ROUTES[tab])}
+    />
+  );
+}
+
+/** The five tab screens share one bottom bar that stays put while they switch. */
+function Tabs() {
+  return (
+    <Tab.Navigator
+      initialRouteName="Dashboard"
+      backBehavior="initialRoute"
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.ground } }}
+      tabBar={renderTabBar}>
+      <Tab.Screen name="Dashboard" component={DashboardScreen} />
+      <Tab.Screen name="WorkoutList" component={WorkoutListScreen} />
+      <Tab.Screen name="Timer" component={TimerScreen} />
+      <Tab.Screen name="Stats" component={StatsScreen} />
+      <Tab.Screen name="Menu" component={MenuScreen} />
+    </Tab.Navigator>
+  );
+}
 
 export default function App() {
   return (
@@ -38,14 +69,10 @@ export default function App() {
             <Stack.Screen name="Stance" component={StanceScreen} />
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="TrainingSchedule" component={TrainingScheduleScreen} />
-            <Stack.Screen name="Dashboard" component={DashboardScreen} />
-            <Stack.Screen name="Stats" component={StatsScreen} />
-            <Stack.Screen name="Menu" component={MenuScreen} />
-            <Stack.Screen name="WorkoutList" component={WorkoutListScreen} />
+            <Stack.Screen name="Tabs" component={Tabs} />
             <Stack.Screen name="WorkoutSetup" component={WorkoutSetupScreen} />
             <Stack.Screen name="WorkoutEditor" component={WorkoutEditorScreen} />
             <Stack.Screen name="WorkoutPlayer" component={WorkoutPlayerScreen} />
-            <Stack.Screen name="Timer" component={TimerScreen} />
             <Stack.Screen name="TimerRun" component={TimerRunScreen} />
           </Stack.Navigator>
         </NavigationContainer>

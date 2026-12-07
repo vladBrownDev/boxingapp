@@ -10,11 +10,9 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import BottomNav, { NavTab, TAB_ROUTES } from '../components/BottomNav';
 import WeekdayPicker from '../components/WeekdayPicker';
 import { useTranslation } from '../i18n/LanguageContext';
-import { RootStackParamList } from '../navigation/types';
+import { TabScreenProps } from '../navigation/types';
 import { useStance } from '../stance/StanceContext';
 import {
   openSystemNotificationSettings,
@@ -31,7 +29,7 @@ import { ALL_WEEKDAYS, loadTrainingDays, saveTrainingDays } from '../storage/tra
 import { formatClockTime } from '../storage/workoutStorage';
 import { colors, radius, type } from '../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Menu'>;
+type Props = TabScreenProps<'Menu'>;
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
@@ -45,7 +43,6 @@ function formatReminderTime(hour: number, minute: number): string {
 
 export default function MenuScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<NavTab>('menu');
   const { t, locale, setLocale, languages } = useTranslation();
   const { stance, setStance } = useStance();
   const isSouthpaw = stance === 'southpaw';
@@ -99,13 +96,6 @@ export default function MenuScreen({ navigation }: Props) {
     updateNotifSettings({ reminderHour: draftHour, reminderMinute: draftMinute });
   };
 
-  const handleTabPress = (tab: NavTab) => {
-    if (tab === 'menu') {
-      setActiveTab(tab);
-      return;
-    }
-    navigation.navigate(TAB_ROUTES[tab]);
-  };
 
   return (
     <View style={styles.container}>
@@ -275,7 +265,6 @@ export default function MenuScreen({ navigation }: Props) {
         </TouchableOpacity>
       </Modal>
 
-      <BottomNav active={activeTab} onPress={handleTabPress} />
     </View>
   );
 }

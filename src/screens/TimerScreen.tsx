@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import BottomNav, { NavTab, TAB_ROUTES } from '../components/BottomNav';
 import {
   DEFAULT_ROUND_TIMER,
   formatClock,
@@ -11,10 +9,10 @@ import {
   RoundTimerConfig,
 } from '../data/roundTimer';
 import { useTranslation } from '../i18n/LanguageContext';
-import { RootStackParamList } from '../navigation/types';
+import { TabScreenProps } from '../navigation/types';
 import { colors, radius, type } from '../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Timer'>;
+type Props = TabScreenProps<'Timer'>;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -60,11 +58,6 @@ export default function TimerScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const [config, setConfig] = useState<RoundTimerConfig>(DEFAULT_ROUND_TIMER);
 
-  const handleTabPress = (tab: NavTab) => {
-    if (tab !== 'timer') {
-      navigation.navigate(TAB_ROUTES[tab]);
-    }
-  };
 
   const step = (field: keyof RoundTimerConfig) => (dir: 1 | -1) => {
     const { min, max, step: size } = ROUND_TIMER_LIMITS[field];
@@ -122,7 +115,6 @@ export default function TimerScreen({ navigation }: Props) {
         </TouchableOpacity>
       </View>
 
-      <BottomNav active="timer" onPress={handleTabPress} />
     </View>
   );
 }

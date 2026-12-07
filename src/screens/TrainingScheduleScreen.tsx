@@ -19,7 +19,7 @@ export default function TrainingScheduleScreen({ navigation }: Props) {
   const handleContinue = async () => {
     await saveTrainingDays(days);
     rescheduleNotifications(t);
-    navigation.reset({ index: 0, routes: [{ name: 'Dashboard' }] });
+    navigation.reset({ index: 0, routes: [{ name: 'Tabs' }] });
   };
 
   return (

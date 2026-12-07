@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import BottomNav, { NavTab, TAB_ROUTES } from '../components/BottomNav';
 import { getComboName } from '../data/combos';
 import {
   countRounds,
@@ -15,31 +13,20 @@ import {
 import { useCustomWorkouts } from '../hooks/useCustomWorkouts';
 import { useTranslation } from '../i18n/LanguageContext';
 import { TranslationKey } from '../i18n/translations';
-import { RootStackParamList } from '../navigation/types';
+import { TabScreenProps } from '../navigation/types';
 import { colors, radius, type } from '../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'WorkoutList'>;
+type Props = TabScreenProps<'WorkoutList'>;
 
 export default function WorkoutListScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<NavTab>('browse');
   const { t } = useTranslation();
   const customWorkouts = useCustomWorkouts();
-
-  const handleTabPress = (tab: NavTab) => {
-    if (tab === 'browse') {
-      setActiveTab(tab);
-      return;
-    }
-    navigation.navigate(TAB_ROUTES[tab]);
-  };
 
   return (
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <TouchableOpacity onPress={navigation.goBack} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Text style={styles.backArrow}>‹</Text>
-        </TouchableOpacity>
+        <View style={styles.headerSpacer} />
         <Text style={styles.headerTitle} accessibilityRole="header">{t('workoutList.headerTitle')}</Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -69,7 +56,6 @@ export default function WorkoutListScreen({ navigation }: Props) {
         <View style={styles.scrollPad} />
       </ScrollView>
 
-      <BottomNav active={activeTab} onPress={handleTabPress} />
     </View>
   );
 
@@ -116,18 +102,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.rule,
   },
-  backArrow: {
-    fontSize: 32,
-    color: colors.text,
-    width: 40,
-    textAlign: 'center',
-  },
   headerTitle: {
     flex: 1,
     fontSize: 18,
     fontWeight: '600',
     color: colors.text,
     textAlign: 'center',
+    // Same row height the back arrow used to give it, matching the Timer tab.
+    lineHeight: 38,
   },
   headerSpacer: {
     width: 40,

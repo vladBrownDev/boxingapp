@@ -59,7 +59,7 @@ export default function SplashScreen({ navigation }: Props) {
         ]);
         // Logged-in users who never picked training days (e.g. installs from before the
         // schedule existed) get the onboarding step once.
-        const next = !authState.isLoggedIn ? 'Welcome' : trainingDays ? 'Dashboard' : 'TrainingSchedule';
+        const next = !authState.isLoggedIn ? 'Welcome' : trainingDays ? 'Tabs' : 'TrainingSchedule';
         // Stance is asked once, before anything else (existing installs get it on next launch).
         if (stance) {
           navigation.reset({ index: 0, routes: [{ name: next }] });

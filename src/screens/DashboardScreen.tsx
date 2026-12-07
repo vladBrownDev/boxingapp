@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -7,8 +7,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import BottomNav, { NavTab, TAB_ROUTES } from '../components/BottomNav';
 import HeartIcon from '../components/HeartIcon';
 import WeekStrip from '../components/WeekStrip';
 import { getPunchLabel, punchCodeForStance } from '../data/punchNotation';
@@ -19,7 +17,7 @@ import { useFavorites } from '../hooks/useFavorites';
 import { useWorkoutStats } from '../hooks/useWorkoutStats';
 import { useTranslation } from '../i18n/LanguageContext';
 import { TranslationKey } from '../i18n/translations';
-import { RootStackParamList } from '../navigation/types';
+import { TabScreenProps } from '../navigation/types';
 import { formatSessionDate } from '../storage/workoutStorage';
 import { colors, radius, type } from '../theme';
 
@@ -30,11 +28,10 @@ function getGreetingKey(): TranslationKey {
   return 'dashboard.greeting.evening';
 }
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
+type Props = TabScreenProps<'Dashboard'>;
 
 export default function DashboardScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
   const { t, locale } = useTranslation();
   const greeting = t(useMemo(getGreetingKey, []));
   const { sessions, trainingDays, allTimeStats, punchBreakdown } = useWorkoutStats();
@@ -57,13 +54,6 @@ export default function DashboardScreen({ navigation }: Props) {
     [sessions, favoriteIds, customWorkouts],
   );
 
-  const handleTabPress = (tab: NavTab) => {
-    if (tab === 'home') {
-      setActiveTab(tab);
-      return;
-    }
-    navigation.navigate(TAB_ROUTES[tab]);
-  };
 
   return (
     <View style={styles.container}>
@@ -195,7 +185,6 @@ export default function DashboardScreen({ navigation }: Props) {
         <View style={styles.scrollPad} />
       </ScrollView>
 
-      <BottomNav active={activeTab} onPress={handleTabPress} />
     </View>
   );
 }

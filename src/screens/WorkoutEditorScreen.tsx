@@ -124,7 +124,7 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
       return;
     }
     if (exitAction.kind === 'deleted') {
-      navigation.popTo('WorkoutList');
+      navigation.popTo('Tabs', { screen: 'WorkoutList' });
     } else if (original) {
       // Came from the workout's setup screen: return there with the updated workout.
       navigation.popTo('WorkoutSetup', { workout: exitAction.workout });

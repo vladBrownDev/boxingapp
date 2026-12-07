@@ -1,15 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import BottomNav, { NavTab, TAB_ROUTES } from '../components/BottomNav';
 import { getPunchLabel, punchCodeForStance } from '../data/punchNotation';
 import { useStance } from '../stance/StanceContext';
 import { getWorkoutById, getWorkoutName } from '../data/workouts';
 import { useWorkoutStats } from '../hooks/useWorkoutStats';
 import { useTranslation } from '../i18n/LanguageContext';
 import { TranslationKey } from '../i18n/translations';
-import { RootStackParamList } from '../navigation/types';
+import { TabScreenProps } from '../navigation/types';
 import {
   filterSessionsByPeriod,
   formatSessionTime,
@@ -20,7 +18,7 @@ import {
 } from '../storage/workoutStorage';
 import { colors, radius, type } from '../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Stats'>;
+type Props = TabScreenProps<'Stats'>;
 
 const PERIOD_OPTIONS: { key: StatsPeriod; labelKey: TranslationKey; rangeKey: TranslationKey }[] = [
   { key: 'day', labelKey: 'stats.period.day', rangeKey: 'stats.range.day' },
@@ -28,9 +26,8 @@ const PERIOD_OPTIONS: { key: StatsPeriod; labelKey: TranslationKey; rangeKey: Tr
   { key: 'month', labelKey: 'stats.period.month', rangeKey: 'stats.range.month' },
 ];
 
-export default function StatsScreen({ navigation }: Props) {
+export default function StatsScreen(_props: Props) {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<NavTab>('progress');
   const [period, setPeriod] = useState<StatsPeriod>('week');
   const { t } = useTranslation();
   const { stance } = useStance();
@@ -49,13 +46,6 @@ export default function StatsScreen({ navigation }: Props) {
 
   const recentSessions = sessions.slice(0, 8);
 
-  const handleTabPress = (tab: NavTab) => {
-    if (tab === 'progress') {
-      setActiveTab(tab);
-      return;
-    }
-    navigation.navigate(TAB_ROUTES[tab]);
-  };
 
   return (
     <View style={styles.container}>
@@ -244,7 +234,6 @@ export default function StatsScreen({ navigation }: Props) {
         <View style={styles.scrollPad} />
       </ScrollView>
 
-      <BottomNav active={activeTab} onPress={handleTabPress} />
     </View>
   );
 }

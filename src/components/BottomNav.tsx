@@ -7,20 +7,25 @@ import StatsIcon from '../media/stats.svg';
 import MenuIcon from '../media/menu.svg';
 import TimerIcon from '../media/timer.svg';
 import { TranslationKey } from '../i18n/translations';
-import type { RootStackParamList } from '../navigation/types';
+import type { TabParamList } from '../navigation/types';
 import { useTranslation } from '../i18n/LanguageContext';
 import { colors } from '../theme';
 
 export type NavTab = 'home' | 'browse' | 'timer' | 'progress' | 'menu';
 
 /** The screen each tab opens. */
-export const TAB_ROUTES: Record<NavTab, 'Dashboard' | 'WorkoutList' | 'Timer' | 'Stats' | 'Menu'> = {
+export const TAB_ROUTES: Record<NavTab, keyof TabParamList> = {
   home: 'Dashboard',
   browse: 'WorkoutList',
   timer: 'Timer',
   progress: 'Stats',
   menu: 'Menu',
-} satisfies Record<NavTab, keyof RootStackParamList>;
+};
+
+/** Which tab a tab screen belongs to (the reverse of TAB_ROUTES). */
+export const ROUTE_TABS = Object.fromEntries(
+  Object.entries(TAB_ROUTES).map(([tab, route]) => [route, tab]),
+) as Record<keyof TabParamList, NavTab>;
 
 // The active tab is marked by brightness alone; red stays on training data.
 const ACTIVE_COLOR = colors.text;
@@ -76,7 +81,6 @@ export default function BottomNav({ active, onPress }: Props) {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.sunken,
-    paddingTop: 8,
   },
   border: {
     height: 1,
@@ -88,7 +92,7 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 10,
+    paddingTop: 12,
     paddingBottom: 4,
     paddingHorizontal: 2,
     gap: 3,
