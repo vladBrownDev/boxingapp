@@ -27,6 +27,8 @@ export type RootStackParamList = {
   WorkoutEditor: { workout?: Workout } | undefined;
   WorkoutPlayer: { workout: Workout; config: WorkoutRunConfig };
   TimerRun: { config: RoundTimerConfig };
+  /** Premium subscription offer, shown as a modal over whatever opened it. */
+  Paywall: undefined;
 };
 
 /** Props for a tab screen: it can switch tabs and also push root-stack pages. */

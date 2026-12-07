@@ -19,6 +19,8 @@ import WorkoutPlayerScreen from './src/screens/WorkoutPlayerScreen';
 import WorkoutSetupScreen from './src/screens/WorkoutSetupScreen';
 import { LanguageProvider } from './src/i18n/LanguageContext';
 import NotificationSync from './src/notifications/NotificationSync';
+import { PremiumProvider } from './src/premium/PremiumContext';
+import PaywallScreen from './src/screens/PaywallScreen';
 import { StanceProvider } from './src/stance/StanceContext';
 import BottomNav, { ROUTE_TABS, TAB_ROUTES } from './src/components/BottomNav';
 import { RootStackParamList, TabParamList } from './src/navigation/types';
@@ -64,6 +66,7 @@ export default function App() {
     <SafeAreaProvider>
       <LanguageProvider>
         <StanceProvider>
+        <PremiumProvider>
         <NotificationSync />
         <StatusBar barStyle="light-content" backgroundColor="#141416" />
         <NavigationContainer>
@@ -79,8 +82,10 @@ export default function App() {
             <Stack.Screen name="WorkoutEditor" component={WorkoutEditorScreen} />
             <Stack.Screen name="WorkoutPlayer" component={WorkoutPlayerScreen} options={ACTIVE_SESSION_OPTIONS} />
             <Stack.Screen name="TimerRun" component={TimerRunScreen} options={ACTIVE_SESSION_OPTIONS} />
+            <Stack.Screen name="Paywall" component={PaywallScreen} options={{ presentation: 'modal' }} />
           </Stack.Navigator>
         </NavigationContainer>
+        </PremiumProvider>
         </StanceProvider>
       </LanguageProvider>
     </SafeAreaProvider>

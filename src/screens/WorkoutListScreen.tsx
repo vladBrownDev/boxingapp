@@ -17,6 +17,7 @@ import { useCustomWorkouts } from '../hooks/useCustomWorkouts';
 import { useTranslation } from '../i18n/LanguageContext';
 import { TranslationKey } from '../i18n/translations';
 import { TabScreenProps } from '../navigation/types';
+import { isWorkoutLocked, usePremium } from '../premium/PremiumContext';
 import { colors, radius, type } from '../theme';
 
 type Props = TabScreenProps<'WorkoutList'>;
@@ -25,6 +26,7 @@ export default function WorkoutListScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const customWorkouts = useCustomWorkouts();
+  const { isPremium } = usePremium();
 
   return (
     <View style={styles.container}>
@@ -43,7 +45,7 @@ export default function WorkoutListScreen({ navigation }: Props) {
           style={styles.createCard}
           activeOpacity={0.8}
           accessibilityRole="button"
-          onPress={() => navigation.navigate('WorkoutEditor')}>
+          onPress={() => navigation.navigate(isPremium ? 'WorkoutEditor' : 'Paywall')}>
           <View style={styles.createIcon}>
             <Text style={styles.createIconText}>+</Text>
           </View>
@@ -51,6 +53,7 @@ export default function WorkoutListScreen({ navigation }: Props) {
             <Text style={styles.cardName}>{t('workoutList.create')}</Text>
             <Text style={styles.cardCombos}>{t('workoutList.createHint')}</Text>
           </View>
+          {!isPremium && <PremiumBadge label={t('premium.badge')} />}
         </TouchableOpacity>
         {customWorkouts.map(renderWorkoutCard)}
 
@@ -84,6 +87,7 @@ export default function WorkoutListScreen({ navigation }: Props) {
         onPress={() => navigation.navigate('WorkoutSetup', { workout })}>
         <View style={styles.cardTop}>
           <Text style={styles.cardName}>{getWorkoutName(t, workout)}</Text>
+          {isWorkoutLocked(workout, isPremium) && <PremiumBadge label={t('premium.badge')} />}
           <View style={styles.levelBadge}>
             <Text style={styles.levelText}>
               {t(`level.${workout.level}` as TranslationKey)}
@@ -104,6 +108,14 @@ export default function WorkoutListScreen({ navigation }: Props) {
   }
 }
 
+/** Marks something that needs Premium: white chip, like other selections (red stays on training). */
+function PremiumBadge({ label }: { label: string }) {
+  return (
+    <View style={styles.premiumBadge}>
+      <Text style={styles.premiumBadgeText}>{label}</Text>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -189,6 +201,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.chip,
     paddingHorizontal: 8,
     paddingVertical: 3,
+  },
+  premiumBadge: {
+    flex: 0,
+    backgroundColor: colors.inverse,
+    borderRadius: radius.chip,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  premiumBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.inverseText,
   },
   levelText: {
     fontSize: 12,

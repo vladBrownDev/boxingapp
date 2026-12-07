@@ -499,11 +499,16 @@ export interface SuggestedWorkout {
  * fewest rounds, so training stays balanced instead of favoring the same few punches. */
 export function getSuggestedWorkout(
   punchBreakdown: { code: PunchCode; roundsUsed: number }[],
+  /** Only suggest workouts this returns true for (e.g. ones the user can start). */
+  isAvailable: (workout: Workout) => boolean = () => true,
 ): SuggestedWorkout | undefined {
   const roundsByCode = new Map(punchBreakdown.map(p => [p.code, p.roundsUsed]));
 
   let best: { workout: Workout; score: number; codes: PunchCode[] } | undefined;
   for (const workout of WORKOUTS) {
+    if (!isAvailable(workout)) {
+      continue;
+    }
     const codes = getWorkoutPunchCodes(workout);
     if (codes.length === 0) {
       continue;

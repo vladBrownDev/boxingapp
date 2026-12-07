@@ -18,6 +18,7 @@ import {
 } from '../data/workouts';
 import { useTranslation } from '../i18n/LanguageContext';
 import { RootStackParamList } from '../navigation/types';
+import { isWorkoutLocked, usePremium } from '../premium/PremiumContext';
 import { colors, radius, type } from '../theme';
 
 export interface WorkoutRunConfig {
@@ -71,6 +72,9 @@ export default function WorkoutSetupScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { stance } = useStance();
+  const { isPremium } = usePremium();
+  // Locked programs can still be looked through; only starting needs Premium.
+  const locked = isWorkoutLocked(workout, isPremium);
   const [deltas, setDeltas] = useState<Deltas>(NO_DELTAS);
   const combos = getWorkoutCombos(workout);
   const exercises = getWorkoutExercises(workout);
@@ -186,16 +190,21 @@ export default function WorkoutSetupScreen({ navigation, route }: Props) {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
+        {locked && <Text style={styles.lockedHint}>{t('premium.lockedWorkoutHint')}</Text>}
         <TouchableOpacity
           style={styles.startButton}
           activeOpacity={0.85}
           onPress={() =>
-            navigation.navigate('WorkoutPlayer', {
-              workout,
-              config: { segments },
-            })
+            locked
+              ? navigation.navigate('Paywall')
+              : navigation.navigate('WorkoutPlayer', {
+                  workout,
+                  config: { segments },
+                })
           }>
-          <Text style={styles.startButtonText}>{t('workoutSetup.startWorkout')}</Text>
+          <Text style={styles.startButtonText}>
+            {t(locked ? 'premium.unlockWorkout' : 'workoutSetup.startWorkout')}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -332,6 +341,13 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: colors.rule,
+  },
+  lockedHint: {
+    fontSize: 13,
+    color: colors.muted,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginBottom: 10,
   },
   startButton: {
     backgroundColor: colors.red,

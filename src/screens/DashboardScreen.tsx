@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import HeartIcon from '../components/HeartIcon';
 import WeekStrip from '../components/WeekStrip';
 import { getPunchLabel, punchCodeForStance } from '../data/punchNotation';
+import { isWorkoutLocked, usePremium } from '../premium/PremiumContext';
 import { useStance } from '../stance/StanceContext';
 import { countRounds, formatWorkoutVolume, getSuggestedWorkout, getWorkoutDurationMinutes, getWorkoutName, WORKOUTS } from '../data/workouts';
 import { useCustomWorkouts } from '../hooks/useCustomWorkouts';
@@ -39,7 +40,11 @@ export default function DashboardScreen({ navigation }: Props) {
   const customWorkouts = useCustomWorkouts();
   const { stance } = useStance();
 
-  const suggested = useMemo(() => getSuggestedWorkout(punchBreakdown), [punchBreakdown]);
+  const { isPremium } = usePremium();
+  const suggested = useMemo(
+    () => getSuggestedWorkout(punchBreakdown, w => !isWorkoutLocked(w, isPremium)),
+    [punchBreakdown, isPremium],
+  );
 
   const recentWorkouts = useMemo(
     () =>
@@ -173,14 +178,20 @@ export default function DashboardScreen({ navigation }: Props) {
           )}
         </View>
 
-        {/* Premium Banner */}
-        <TouchableOpacity style={styles.premiumBanner} activeOpacity={0.85}>
-          <View style={styles.premiumLeft}>
-            <Text style={styles.premiumTitle}>{t('dashboard.premiumTitle')}</Text>
-            <Text style={styles.premiumDesc}>{t('dashboard.premiumDesc')}</Text>
-          </View>
-          <View style={styles.chevron} />
-        </TouchableOpacity>
+        {/* Premium Banner (hidden once subscribed) */}
+        {!isPremium && (
+          <TouchableOpacity
+            style={styles.premiumBanner}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            onPress={() => navigation.navigate('Paywall')}>
+            <View style={styles.premiumLeft}>
+              <Text style={styles.premiumTitle}>{t('dashboard.premiumTitle')}</Text>
+              <Text style={styles.premiumDesc}>{t('dashboard.premiumDesc')}</Text>
+            </View>
+            <View style={styles.chevron} />
+          </TouchableOpacity>
+        )}
 
         <View style={styles.scrollPad} />
       </ScrollView>

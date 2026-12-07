@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WeekdayPicker from '../components/WeekdayPicker';
 import { useTranslation } from '../i18n/LanguageContext';
 import { TabScreenProps } from '../navigation/types';
+import { usePremium } from '../premium/PremiumContext';
 import { useStance } from '../stance/StanceContext';
 import {
   openSystemNotificationSettings,
@@ -45,6 +46,7 @@ export default function MenuScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { t, locale, setLocale, languages } = useTranslation();
   const { stance, setStance } = useStance();
+  const premium = usePremium();
   const isSouthpaw = stance === 'southpaw';
   const currentLanguage = languages.find(l => l.code === locale) ?? languages[0];
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -114,7 +116,48 @@ export default function MenuScreen({ navigation }: Props) {
           <Text style={styles.pageSubtitle}>{t('menu.subtitle')}</Text>
         </View>
 
-        <Text style={styles.sectionLabel}>{t('menu.preferences')}</Text>
+        <Text style={styles.sectionLabel}>{t('menu.premium')}</Text>
+        {premium.isPremium ? (
+          <View style={styles.group}>
+            <View style={styles.groupRow}>
+              <Text style={styles.rowLabel}>{t('menu.premiumActive')}</Text>
+            </View>
+            <View style={styles.groupDivider} />
+            <TouchableOpacity style={styles.groupRow} activeOpacity={0.8} onPress={premium.manageSubscription}>
+              <Text style={styles.rowLabel}>{t('menu.manageSubscription')}</Text>
+              <View style={styles.chevron} />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            <View style={styles.group}>
+              <TouchableOpacity
+                style={styles.groupRow}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate('Paywall')}>
+                <Text style={styles.rowLabel}>{t('menu.getPremium')}</Text>
+                <View style={styles.chevron} />
+              </TouchableOpacity>
+              <View style={styles.groupDivider} />
+              <TouchableOpacity
+                style={styles.groupRow}
+                activeOpacity={0.8}
+                disabled={premium.status === 'restoring'}
+                onPress={async () => {
+                  const active = await premium.restore();
+                  Alert.alert(
+                    t(active ? 'premium.restoreDoneTitle' : 'premium.restoreNoneTitle'),
+                    active ? undefined : t('premium.restoreNone'),
+                  );
+                }}>
+                <Text style={styles.rowLabel}>{t('premium.restore')}</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.hint}>{t('menu.getPremiumHint')}</Text>
+          </>
+        )}
+
+        <Text style={[styles.sectionLabel, styles.sectionSpacing]}>{t('menu.preferences')}</Text>
         <TouchableOpacity
           style={styles.row}
           activeOpacity={0.8}
