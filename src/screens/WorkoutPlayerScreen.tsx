@@ -6,6 +6,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { playBell } from '../audio/bell';
 import ExerciseIllustration from '../components/ExerciseIllustration';
 import NotificationPrompt from '../components/NotificationPrompt';
+import { useConfirmExitOnBack } from '../hooks/useConfirmExitOnBack';
 import PunchIllustration from '../components/PunchIllustration';
 import { ComboInfo, getComboName } from '../data/combos';
 import {
@@ -164,6 +165,7 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
     logSession(state);
     navigation.popToTop();
   };
+  useConfirmExitOnBack(state.phase !== 'done', exitToDashboard, 'player.exitConfirmMessage');
 
   useEffect(() => {
     // Every segment boundary past the initial prep countdown rings the bell, including

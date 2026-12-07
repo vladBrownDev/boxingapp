@@ -26,6 +26,11 @@ import { colors } from './src/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+/** Workout player / timer run: no iOS swipe-back mid-round, so a stray swipe can't end
+ * the session (or drop the unsaved workout record). Leave via the Exit button; the
+ * Android back button asks first (see useConfirmExitOnBack). */
+const ACTIVE_SESSION_OPTIONS = { gestureEnabled: false, fullScreenGestureEnabled: false };
+
 const Tab = createBottomTabNavigator<TabParamList>();
 
 function renderTabBar({ state, navigation }: BottomTabBarProps) {
@@ -72,8 +77,8 @@ export default function App() {
             <Stack.Screen name="Tabs" component={Tabs} />
             <Stack.Screen name="WorkoutSetup" component={WorkoutSetupScreen} />
             <Stack.Screen name="WorkoutEditor" component={WorkoutEditorScreen} />
-            <Stack.Screen name="WorkoutPlayer" component={WorkoutPlayerScreen} />
-            <Stack.Screen name="TimerRun" component={TimerRunScreen} />
+            <Stack.Screen name="WorkoutPlayer" component={WorkoutPlayerScreen} options={ACTIVE_SESSION_OPTIONS} />
+            <Stack.Screen name="TimerRun" component={TimerRunScreen} options={ACTIVE_SESSION_OPTIONS} />
           </Stack.Navigator>
         </NavigationContainer>
         </StanceProvider>

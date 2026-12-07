@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activateKeepAwake, deactivateKeepAwake } from '@sayem314/react-native-keep-awake';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { playBell } from '../audio/bell';
+import { useConfirmExitOnBack } from '../hooks/useConfirmExitOnBack';
 import { formatClock, getRoundTimerTotalSeconds } from '../data/roundTimer';
 import { useTranslation } from '../i18n/LanguageContext';
 import { RootStackParamList } from '../navigation/types';
@@ -31,6 +32,7 @@ export default function TimerRunScreen({ navigation, route }: Props) {
 
   const [state, setState] = useState<TimerState>({ phase: 'ready', round: 1, secondsLeft: PREP_SECONDS });
   const [isPaused, setIsPaused] = useState(false);
+  useConfirmExitOnBack(state.phase !== 'done', navigation.goBack);
 
   // Bell on every round start and end; skip the mount into 'ready'.
   useEffect(() => {
