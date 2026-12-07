@@ -156,6 +156,20 @@ export default function MenuScreen({ navigation }: Props) {
             <Text style={styles.hint}>{t('menu.getPremiumHint')}</Text>
           </>
         )}
+        {__DEV__ && (
+          <View style={[styles.group, styles.devGroup]}>
+            <View style={styles.groupRow}>
+              <Text style={styles.rowLabel}>DEV: simulate Premium</Text>
+              <Switch
+                value={premium.devOverride}
+                onValueChange={premium.setDevOverride}
+                trackColor={{ false: colors.raised, true: colors.inverse }}
+                thumbColor={premium.devOverride ? colors.ground : colors.faint}
+                ios_backgroundColor={colors.raised}
+              />
+            </View>
+          </View>
+        )}
 
         <Text style={[styles.sectionLabel, styles.sectionSpacing]}>{t('menu.preferences')}</Text>
         <TouchableOpacity
@@ -365,6 +379,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     paddingVertical: 14,
     paddingHorizontal: 16,
+  },
+  devGroup: {
+    marginTop: 12,
   },
   sectionSpacing: {
     marginTop: 24,

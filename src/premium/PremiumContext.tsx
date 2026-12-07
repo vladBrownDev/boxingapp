@@ -53,6 +53,9 @@ interface PremiumContextValue {
   /** Resolves to whether Premium is active afterwards. */
   restore: () => Promise<boolean>;
   manageSubscription: () => Promise<void>;
+  /** Development builds only: pretend Premium is on, to try the unlocked app without a store. */
+  setDevOverride: (on: boolean) => void;
+  devOverride: boolean;
 }
 
 const PremiumContext = createContext<PremiumContextValue | undefined>(undefined);
@@ -99,6 +102,7 @@ async function checkActive(): Promise<boolean> {
 
 export function PremiumProvider({ children }: { children: React.ReactNode }) {
   const [storeActive, setStoreActive] = useState(false);
+  const [devOverride, setDevOverrideState] = useState(false);
   const [products, setProducts] = useState<ProductSubscription[]>([]);
   const [trialEligibleIOS, setTrialEligibleIOS] = useState(true);
   const [productsLoaded, setProductsLoaded] = useState(false);
@@ -281,9 +285,15 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setDevOverride = useCallback((on: boolean) => {
+    if (__DEV__) {
+      setDevOverrideState(on);
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
-      isPremium: storeActive,
+      isPremium: storeActive || (__DEV__ && devOverride),
       offers,
       productsLoaded,
       status,
@@ -291,8 +301,10 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
       buy,
       restore,
       manageSubscription,
+      setDevOverride,
+      devOverride,
     }),
-    [storeActive, offers, productsLoaded, status, error, buy, restore, manageSubscription],
+    [storeActive, devOverride, offers, productsLoaded, status, error, buy, restore, manageSubscription, setDevOverride],
   );
 
   return <PremiumContext.Provider value={value}>{children}</PremiumContext.Provider>;

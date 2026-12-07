@@ -67,7 +67,8 @@ function CheckIcon() {
 export default function PaywallScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const { isPremium, offers, productsLoaded, status, error, buy, restore } = usePremium();
+  const { isPremium, offers, productsLoaded, status, error, buy, restore, devOverride, setDevOverride } =
+    usePremium();
   const [selected, setSelected] = useState<PremiumPlan>('yearly');
 
   // Purchase or restore went through (or Premium was already on): nothing left to sell.
@@ -224,6 +225,14 @@ export default function PaywallScreen({ navigation }: Props) {
             </>
           )}
         </View>
+
+        {__DEV__ && (
+          <TouchableOpacity onPress={() => setDevOverride(!devOverride)} style={styles.devToggle}>
+            <Text style={styles.devToggleText}>
+              DEV: {devOverride ? 'stop simulating' : 'simulate'} Premium
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
@@ -429,5 +438,14 @@ const styles = StyleSheet.create({
   linkDot: {
     fontSize: 13,
     color: colors.faint,
+  },
+  devToggle: {
+    alignSelf: 'center',
+    paddingVertical: 4,
+  },
+  devToggleText: {
+    fontSize: 12,
+    color: colors.faint,
+    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
   },
 });
