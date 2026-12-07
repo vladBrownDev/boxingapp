@@ -3,7 +3,7 @@ import Sound from 'react-native-sound';
 /**
  * boxing_bell.mp3 must live as a native bundled resource, not a Metro asset:
  * android/app/src/main/res/raw/boxing_bell.mp3 (Android res naming rules:
- * lowercase + underscores only) and ios/BoxingApp/boxing-bell.mp3 added to
+ * lowercase + underscores only) and ios/BoxingApp/boxing_bell.mp3 added to
  * the Xcode target's "Copy Bundle Resources" build phase.
  *
  * All native calls are guarded: until the app is natively rebuilt with this

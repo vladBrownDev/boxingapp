@@ -30,5 +30,25 @@ target 'BoxingApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Some pods (AsyncStorage resources, RNSVG filters) still declare iOS 12/13,
+    # which current Xcode refuses to build. Raise them to the app's minimum.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        current = build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current && Gem::Version.new(current) < Gem::Version.new(min_ios_version_supported)
+          build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
+
+    # react-native-sound's podspec doesn't declare AVFoundation, and current Xcode no
+    # longer pulls it in through auto-linking, so the app fails to link without it.
+    installer.aggregate_targets.each do |aggregate|
+      aggregate.xcconfigs.each do |config_name, xcconfig|
+        xcconfig.other_linker_flags[:frameworks] << 'AVFoundation'
+        xcconfig.save_as(aggregate.xcconfig_path(config_name))
+      end
+    end
   end
 end
