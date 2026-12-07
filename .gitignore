@@ -80,3 +80,12 @@ ios/*
 
 # Raw punch photos and generated art (app copies live in src/media/punches)
 /photos/
+
+# Local secrets (OpenAI key for design/generate_exercise_art.py)
+.env
+
+# Exercise-art working files: full-size generated originals, contact sheets and
+# pose reference photos (the app's copies live in src/media/exercises)
+/design/exercise-art/
+/design/exercise-references/*.jpg
+__pycache__/
