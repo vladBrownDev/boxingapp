@@ -4,17 +4,29 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activateKeepAwake, deactivateKeepAwake } from '@sayem314/react-native-keep-awake';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { playBell } from '../audio/bell';
+import ExerciseIllustration from '../components/ExerciseIllustration';
 import NotificationPrompt from '../components/NotificationPrompt';
 import PunchIllustration from '../components/PunchIllustration';
 import { ComboInfo, getComboName } from '../data/combos';
+import {
+  Exercise,
+  getExerciseById,
+  getExerciseCategoryLabel,
+  getExerciseCue,
+  getExerciseDescription,
+  getExerciseName,
+} from '../data/exercises';
 import { describeMove, getStepPunch, stepForStance } from '../data/punchNotation';
 import { useStance } from '../stance/StanceContext';
 import { pickRandomTip } from '../data/tips';
 import {
+  countExercises,
   countRounds,
+  formatWorkoutVolume,
   getSegmentCombo,
   getSegmentsTotalSeconds,
   getWorkoutName,
+  isWorkSegment,
   Workout,
   WorkoutSegment,
 } from '../data/workouts';
@@ -48,12 +60,19 @@ function formatTime(totalSeconds: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
-/** First combo segment at or after `fromIndex`. */
-function findNextCombo(segments: WorkoutSegment[], fromIndex: number): ComboInfo | undefined {
+type WorkItem = { kind: 'combo'; combo: ComboInfo } | { kind: 'exercise'; exercise: Exercise };
+
+/** First work (combo or exercise) segment at or after `fromIndex`. */
+function findNextWork(segments: WorkoutSegment[], fromIndex: number): WorkItem | undefined {
   for (let i = fromIndex; i < segments.length; i++) {
     const segment = segments[i];
     if (segment.type === 'combo') {
-      return getSegmentCombo(segment);
+      const combo = getSegmentCombo(segment);
+      return combo ? { kind: 'combo', combo } : undefined;
+    }
+    if (segment.type === 'exercise') {
+      const exercise = getExerciseById(segment.exerciseId);
+      return exercise ? { kind: 'exercise', exercise } : undefined;
     }
   }
   return undefined;
@@ -110,6 +129,9 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
   const { t } = useTranslation();
   const { stance } = useStance();
   const totalRounds = useMemo(() => countRounds(segments), [segments]);
+  // Workouts with exercises count progress over every work segment, not just combo rounds.
+  const hasExercises = useMemo(() => countExercises(segments) > 0, [segments]);
+  const totalWork = useMemo(() => segments.filter(isWorkSegment).length, [segments]);
 
   const [state, setState] = useState<PlayerState>({
     phase: 'ready',
@@ -122,7 +144,7 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
   const hasLoggedRef = useRef(false);
 
   const currentSegment = state.phase === 'segment' ? segments[state.segmentIndex] : undefined;
-  const isWork = currentSegment?.type === 'combo';
+  const isWork = currentSegment !== undefined && isWorkSegment(currentSegment);
   const isRest = currentSegment?.type === 'rest';
 
   const logSession = useCallback(
@@ -234,7 +256,10 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
       <View style={[styles.container, styles.doneContainer]}>
         <Text style={styles.doneTitle}>{t('player.doneTitle')}</Text>
         <Text style={styles.doneSubtitle}>
-          {t('player.doneSubtitle', { rounds: totalRounds, name: getWorkoutName(t, workout) })}
+          {t('player.doneSubtitle', {
+            volume: formatWorkoutVolume(t, segments),
+            name: getWorkoutName(t, workout),
+          })}
         </Text>
         <TouchableOpacity style={styles.primaryButton} activeOpacity={0.85} onPress={exitToDashboard}>
           <Text style={styles.primaryButtonText}>{t('player.doneBtn')}</Text>
@@ -248,12 +273,17 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
     );
   }
 
-  // During work: the combo being thrown. During prep / rest: the next combo coming up
-  // (none if only rest is left).
-  const activeCombo = findNextCombo(segments, state.phase === 'ready' ? 0 : state.segmentIndex);
-  // Header round: the combo being thrown, or during rest the one just finished.
-  const combosSoFar = countRounds(segments.slice(0, state.phase === 'ready' ? 0 : state.segmentIndex + 1));
-  const currentRound = Math.min(totalRounds, Math.max(1, combosSoFar));
+  // During work: the combo / exercise being done. During prep / rest: the next one coming
+  // up (none if only rest is left).
+  const activeWork = findNextWork(segments, state.phase === 'ready' ? 0 : state.segmentIndex);
+  // Header progress: the segment being worked, or during rest the one just finished.
+  const segmentsSoFar = segments.slice(0, state.phase === 'ready' ? 0 : state.segmentIndex + 1);
+  const progressTotal = hasExercises ? totalWork : totalRounds;
+  const progressSoFar = hasExercises
+    ? segmentsSoFar.filter(isWorkSegment).length
+    : countRounds(segmentsSoFar);
+  const progressCurrent = Math.min(progressTotal, Math.max(1, progressSoFar));
+  const firstWork = segments.find(isWorkSegment);
   const phaseLabelKey = isWork ? 'player.work' : isRest ? 'player.rest' : 'player.ready';
   const phaseLabelStyle = isWork ? styles.phaseLabelWork : isRest ? styles.phaseLabelRest : styles.phaseLabelReady;
 
@@ -264,7 +294,10 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
           <Text style={styles.exitText}>{t('player.exit')}</Text>
         </TouchableOpacity>
         <Text style={styles.roundIndicator}>
-          {t('player.round', { current: currentRound, total: totalRounds })}
+          {t(hasExercises ? 'player.step' : 'player.round', {
+            current: progressCurrent,
+            total: progressTotal,
+          })}
         </Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -273,18 +306,20 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
         <Text style={[styles.phaseLabel, phaseLabelStyle]}>{t(phaseLabelKey)}</Text>
         <Text style={styles.timerText}>{formatTime(state.secondsLeft)}</Text>
         {state.phase === 'ready' && (
-          <Text style={styles.readyHint}>{t('player.readyHint')}</Text>
+          <Text style={styles.readyHint}>
+            {t(firstWork?.type === 'exercise' ? 'player.readyHintExercise' : 'player.readyHint')}
+          </Text>
         )}
       </View>
 
-      {activeCombo ? (
+      {activeWork?.kind === 'combo' ? (
         <View style={styles.comboSection}>
           <Text style={styles.comboSectionLabel}>
             {isWork ? t('player.currentCombo') : t('player.nextUp')}
           </Text>
-          <Text style={styles.comboName}>{getComboName(t, activeCombo)}</Text>
+          <Text style={styles.comboName}>{getComboName(t, activeWork.combo)}</Text>
           <View style={styles.chipsRow}>
-            {activeCombo.sequence.map(orthodoxStep => stepForStance(orthodoxStep, stance)).map((step, index) => {
+            {activeWork.combo.sequence.map(orthodoxStep => stepForStance(orthodoxStep, stance)).map((step, index) => {
               const punch = getStepPunch(step);
               return (
                 <View key={`${step}-${index}`} style={styles.chip}>
@@ -300,6 +335,32 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
             })}
           </View>
         </View>
+      ) : activeWork?.kind === 'exercise' ? (
+        <View style={styles.comboSection}>
+          <Text style={styles.comboSectionLabel}>
+            {isWork ? t('player.currentExercise') : t('player.nextUp')}
+          </Text>
+          <Text style={styles.comboName}>{getExerciseName(t, activeWork.exercise)}</Text>
+          <View style={styles.exerciseCard}>
+            <ExerciseIllustration
+              key={activeWork.exercise.id}
+              exerciseId={activeWork.exercise.id}
+              size={150}
+              animate={!isPaused}
+            />
+            <View style={styles.exerciseBadge}>
+              <Text style={styles.exerciseBadgeText}>
+                {getExerciseCategoryLabel(t, activeWork.exercise.category)}
+              </Text>
+            </View>
+            <Text style={styles.exerciseDescription}>
+              {getExerciseDescription(t, activeWork.exercise)}
+            </Text>
+            {isWork && (
+              <Text style={styles.exerciseCue}>{getExerciseCue(t, activeWork.exercise)}</Text>
+            )}
+          </View>
+        </View>
       ) : (
         <View style={styles.comboSection} />
       )}
@@ -307,7 +368,9 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
       {!isWork && (
         <Text style={styles.tipText}>
           <Text style={styles.tipLabel}>{t('player.tip')}: </Text>
-          {t(tipKey)}
+          {/* Before an exercise, its own form cue is the most useful tip (and keeps the card
+              short enough to leave room for this line). */}
+          {activeWork?.kind === 'exercise' ? getExerciseCue(t, activeWork.exercise) : t(tipKey)}
         </Text>
       )}
 
@@ -417,6 +480,41 @@ const styles = StyleSheet.create({
     color: colors.text,
     textAlign: 'center',
     marginBottom: 14,
+  },
+  exerciseCard: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    gap: 10,
+    maxWidth: 360,
+  },
+  exerciseBadge: {
+    backgroundColor: colors.raised,
+    borderRadius: radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  exerciseBadgeText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.muted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  exerciseDescription: {
+    fontSize: 16,
+    lineHeight: 22,
+    color: colors.text,
+    textAlign: 'center',
+  },
+  exerciseCue: {
+    fontSize: 14,
+    lineHeight: 19,
+    color: colors.muted,
+    textAlign: 'center',
   },
   chipsRow: {
     flexDirection: 'row',

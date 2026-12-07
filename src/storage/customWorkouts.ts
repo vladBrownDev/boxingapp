@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getExerciseById } from '../data/exercises';
 import { getSegmentCombo, Workout, WorkoutSegment } from '../data/workouts';
 
 const CUSTOM_WORKOUTS_KEY = '@punchfactory/custom_workouts';
@@ -6,12 +7,21 @@ const CUSTOM_WORKOUTS_KEY = '@punchfactory/custom_workouts';
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
 function isValidSegment(segment: unknown): segment is WorkoutSegment {
-  const s = segment as { type?: unknown; seconds?: unknown; comboId?: unknown; custom?: any };
+  const s = segment as {
+    type?: unknown;
+    seconds?: unknown;
+    comboId?: unknown;
+    exerciseId?: unknown;
+    custom?: any;
+  };
   if (typeof s?.seconds !== 'number' || s.seconds <= 0) {
     return false;
   }
   if (s.type === 'rest') {
     return true;
+  }
+  if (s.type === 'exercise') {
+    return typeof s.exerciseId === 'string';
   }
   if (s.type !== 'combo') {
     return false;
@@ -39,12 +49,19 @@ function isValidWorkout(workout: unknown): workout is Workout {
   );
 }
 
-/** Drops segments pointing at combos that no longer exist (e.g. removed in an app update). */
+/** Drops segments pointing at combos or exercises that no longer exist (e.g. removed in
+ * an app update). */
 function withKnownCombos(workout: Workout): Workout {
   return {
     ...workout,
     isCustom: true,
-    segments: workout.segments.filter(s => s.type === 'rest' || getSegmentCombo(s)),
+    segments: workout.segments.filter(s =>
+      s.type === 'rest'
+        ? true
+        : s.type === 'exercise'
+        ? getExerciseById(s.exerciseId) !== undefined
+        : getSegmentCombo(s) !== undefined,
+    ),
   };
 }
 

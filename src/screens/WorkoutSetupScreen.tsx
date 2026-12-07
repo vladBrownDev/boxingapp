@@ -2,13 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import ExerciseIllustration from '../components/ExerciseIllustration';
 import { getComboName } from '../data/combos';
+import { getExerciseCategoryLabel, getExerciseDescription, getExerciseName } from '../data/exercises';
 import { describeMove, stepForStance } from '../data/punchNotation';
 import { useStance } from '../stance/StanceContext';
 import {
-  countRounds,
+  formatWorkoutVolume,
   getSegmentsTotalSeconds,
   getWorkoutCombos,
+  getWorkoutExercises,
   getWorkoutName,
   SEGMENT_LIMITS,
   WorkoutSegment,
@@ -24,8 +27,10 @@ export interface WorkoutRunConfig {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WorkoutSetup'>;
 
-const { min: WORK_MIN, max: WORK_MAX, step: WORK_STEP } = SEGMENT_LIMITS.combo;
-const { min: REST_MIN, max: REST_MAX, step: REST_STEP } = SEGMENT_LIMITS.rest;
+type SegmentType = WorkoutSegment['type'];
+type Deltas = Record<SegmentType, number>;
+
+const NO_DELTAS: Deltas = { combo: 0, exercise: 0, rest: 0 };
 
 function formatDuration(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -37,17 +42,27 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Shifts every combo / rest segment by the stepper offsets, so workouts whose segments
- * have different lengths keep their shape while getting longer or shorter overall. */
-function adjustSegments(
-  segments: WorkoutSegment[],
-  workDelta: number,
-  restDelta: number,
-): WorkoutSegment[] {
-  return segments.map(segment =>
-    segment.type === 'combo'
-      ? { ...segment, seconds: clamp(segment.seconds + workDelta, WORK_MIN, WORK_MAX) }
-      : { ...segment, seconds: clamp(segment.seconds + restDelta, REST_MIN, REST_MAX) },
+/** Shifts every combo / exercise / rest segment by that type's stepper offset, so
+ * workouts whose segments have different lengths keep their shape while getting longer
+ * or shorter overall. */
+function adjustSegments(segments: WorkoutSegment[], deltas: Deltas): WorkoutSegment[] {
+  return segments.map(segment => {
+    const { min, max } = SEGMENT_LIMITS[segment.type];
+    return { ...segment, seconds: clamp(segment.seconds + deltas[segment.type], min, max) };
+  });
+}
+
+function Stepper({ value, onStep }: { value: number; onStep: (dir: 1 | -1) => void }) {
+  return (
+    <View style={styles.stepperRow}>
+      <TouchableOpacity style={styles.stepperBtn} activeOpacity={0.7} onPress={() => onStep(-1)}>
+        <Text style={styles.stepperBtnText}>−</Text>
+      </TouchableOpacity>
+      <Text style={styles.stepperValue}>{formatDuration(value)}</Text>
+      <TouchableOpacity style={styles.stepperBtn} activeOpacity={0.7} onPress={() => onStep(1)}>
+        <Text style={styles.stepperBtnText}>+</Text>
+      </TouchableOpacity>
+    </View>
   );
 }
 
@@ -56,32 +71,27 @@ export default function WorkoutSetupScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { stance } = useStance();
-  const [workDelta, setWorkDelta] = useState(0);
-  const [restDelta, setRestDelta] = useState(0);
+  const [deltas, setDeltas] = useState<Deltas>(NO_DELTAS);
   const combos = getWorkoutCombos(workout);
+  const exercises = getWorkoutExercises(workout);
 
-  const segments = useMemo(
-    () => adjustSegments(workout.segments, workDelta, restDelta),
-    [workout.segments, workDelta, restDelta],
-  );
+  const segments = useMemo(() => adjustSegments(workout.segments, deltas), [workout.segments, deltas]);
   // The steppers show (and step) the first segment of each type; the same offset is
   // applied to every other segment of that type.
-  const firstWork = workout.segments.find(s => s.type === 'combo');
-  const firstRest = workout.segments.find(s => s.type === 'rest');
-  const stepWork = (dir: 1 | -1) => {
-    if (firstWork) {
-      setWorkDelta(d => clamp(firstWork.seconds + d + dir * WORK_STEP, WORK_MIN, WORK_MAX) - firstWork.seconds);
+  const firstOf = (segmentType: SegmentType) => workout.segments.find(s => s.type === segmentType);
+  const stepType = (segmentType: SegmentType) => (dir: 1 | -1) => {
+    const first = firstOf(segmentType);
+    if (first) {
+      const { min, max, step } = SEGMENT_LIMITS[segmentType];
+      setDeltas(d => ({
+        ...d,
+        [segmentType]: clamp(first.seconds + d[segmentType] + dir * step, min, max) - first.seconds,
+      }));
     }
   };
-  const stepRest = (dir: 1 | -1) => {
-    if (firstRest) {
-      setRestDelta(d => clamp(firstRest.seconds + d + dir * REST_STEP, REST_MIN, REST_MAX) - firstRest.seconds);
-    }
-  };
-  const workSeconds = segments.find(s => s.type === 'combo')?.seconds ?? 0;
-  const restSeconds = segments.find(s => s.type === 'rest')?.seconds ?? 0;
+  const shownSeconds = (segmentType: SegmentType) =>
+    segments.find(s => s.type === segmentType)?.seconds ?? 0;
 
-  const rounds = countRounds(segments);
   const totalSeconds = getSegmentsTotalSeconds(segments);
 
   return (
@@ -110,61 +120,67 @@ export default function WorkoutSetupScreen({ navigation, route }: Props) {
 
         <View style={styles.summaryRow}>
           <Text style={styles.summaryText}>
-            {t('workoutSetup.summary', { rounds, duration: formatDuration(totalSeconds) })}
+            {t('workoutSetup.summary', {
+              volume: formatWorkoutVolume(t, segments),
+              duration: formatDuration(totalSeconds),
+            })}
           </Text>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('workoutSetup.roundDuration')}</Text>
-          <View style={styles.stepperRow}>
-            <TouchableOpacity
-              style={styles.stepperBtn}
-              activeOpacity={0.7}
-              onPress={() => stepWork(-1)}>
-              <Text style={styles.stepperBtnText}>−</Text>
-            </TouchableOpacity>
-            <Text style={styles.stepperValue}>{formatDuration(workSeconds)}</Text>
-            <TouchableOpacity
-              style={styles.stepperBtn}
-              activeOpacity={0.7}
-              onPress={() => stepWork(1)}>
-              <Text style={styles.stepperBtnText}>+</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {firstRest && (
+        {firstOf('combo') && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('workoutSetup.restDuration')}</Text>
-            <View style={styles.stepperRow}>
-              <TouchableOpacity
-                style={styles.stepperBtn}
-                activeOpacity={0.7}
-                onPress={() => stepRest(-1)}>
-                <Text style={styles.stepperBtnText}>−</Text>
-              </TouchableOpacity>
-              <Text style={styles.stepperValue}>{formatDuration(restSeconds)}</Text>
-              <TouchableOpacity
-                style={styles.stepperBtn}
-                activeOpacity={0.7}
-                onPress={() => stepRest(1)}>
-                <Text style={styles.stepperBtnText}>+</Text>
-              </TouchableOpacity>
-            </View>
+            <Text style={styles.sectionTitle}>{t('workoutSetup.roundDuration')}</Text>
+            <Stepper value={shownSeconds('combo')} onStep={stepType('combo')} />
           </View>
         )}
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('workoutSetup.combosTitle')}</Text>
-          {combos.map(combo => (
-            <View key={combo.id} style={styles.comboCard}>
-              <Text style={styles.comboName}>{getComboName(t, combo)}</Text>
-              <Text style={styles.comboSequence}>
-                {combo.sequence.map(step => describeMove(t, stepForStance(step, stance))).join('  ·  ')}
-              </Text>
-            </View>
-          ))}
-        </View>
+        {firstOf('exercise') && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('workoutSetup.exerciseDuration')}</Text>
+            <Stepper value={shownSeconds('exercise')} onStep={stepType('exercise')} />
+          </View>
+        )}
+
+        {firstOf('rest') && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('workoutSetup.restDuration')}</Text>
+            <Stepper value={shownSeconds('rest')} onStep={stepType('rest')} />
+          </View>
+        )}
+
+        {combos.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('workoutSetup.combosTitle')}</Text>
+            {combos.map(combo => (
+              <View key={combo.id} style={styles.comboCard}>
+                <Text style={styles.comboName}>{getComboName(t, combo)}</Text>
+                <Text style={styles.comboSequence}>
+                  {combo.sequence.map(step => describeMove(t, stepForStance(step, stance))).join('  ·  ')}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {exercises.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('workoutSetup.exercisesTitle')}</Text>
+            {exercises.map(exercise => (
+              <View key={exercise.id} style={[styles.comboCard, styles.exerciseRow]}>
+                <ExerciseIllustration exerciseId={exercise.id} size={56} />
+                <View style={styles.exerciseInfo}>
+                  <View style={styles.exerciseTop}>
+                    <Text style={styles.exerciseName}>{getExerciseName(t, exercise)}</Text>
+                    <Text style={styles.exerciseCategory}>
+                      {getExerciseCategoryLabel(t, exercise.category)}
+                    </Text>
+                  </View>
+                  <Text style={styles.comboSequence}>{getExerciseDescription(t, exercise)}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
 
         <View style={styles.scrollPad} />
       </ScrollView>
@@ -282,6 +298,29 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: colors.text,
+  },
+  exerciseRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  exerciseInfo: {
+    flex: 1,
+    gap: 6,
+  },
+  exerciseTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  exerciseName: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  exerciseCategory: {
+    ...type.meta,
   },
   comboSequence: {
     fontSize: 14,

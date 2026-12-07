@@ -101,7 +101,9 @@ export default function TimerScreen({ navigation }: Props) {
 
       <Text style={styles.summaryText}>
         {t('workoutSetup.summary', {
-          rounds: config.rounds,
+          volume: t(config.rounds === 1 ? 'volume.rounds_one' : 'volume.rounds_other', {
+            count: config.rounds,
+          }),
           duration: formatClock(getRoundTimerTotalSeconds(config)),
         })}
       </Text>

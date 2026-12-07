@@ -11,7 +11,7 @@ import HeartIcon from '../components/HeartIcon';
 import WeekStrip from '../components/WeekStrip';
 import { getPunchLabel, punchCodeForStance } from '../data/punchNotation';
 import { useStance } from '../stance/StanceContext';
-import { countRounds, getSuggestedWorkout, getWorkoutDurationMinutes, getWorkoutName, WORKOUTS } from '../data/workouts';
+import { countRounds, formatWorkoutVolume, getSuggestedWorkout, getWorkoutDurationMinutes, getWorkoutName, WORKOUTS } from '../data/workouts';
 import { useCustomWorkouts } from '../hooks/useCustomWorkouts';
 import { useFavorites } from '../hooks/useFavorites';
 import { useWorkoutStats } from '../hooks/useWorkoutStats';
@@ -146,7 +146,7 @@ export default function DashboardScreen({ navigation }: Props) {
                       {workout
                         ? t('dashboard.workoutMeta', {
                           minutes: getWorkoutDurationMinutes(workout),
-                          rounds: countRounds(workout.segments),
+                          volume: formatWorkoutVolume(t, workout.segments),
                         })
                         : t(
                           session.roundsCompleted === 1

@@ -1,0 +1,354 @@
+{
+  "source": "https://github.com/yuhonas/free-exercise-db",
+  "licence": "Unlicense (public domain). The repo does not document where the photos originally came from.",
+  "styleReference": "src/media/punches/LHJ.png",
+  "output": "384x384 PNG, background #1C1C24, saved as src/media/exercises/<exerciseId>.png",
+  "exercises": {
+    "jumpRope": {
+      "match": "close",
+      "source": "Rope_Jumping",
+      "frame": 0,
+      "notes": "",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Rope_Jumping",
+      "file": "jumpRope-0.jpg"
+    },
+    "jumpingJacks": {
+      "match": "near",
+      "source": "Star_Jump",
+      "frame": 1,
+      "notes": "Star jump mid-air; draw a lighter jumping jack, arms overhead, feet wide.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Star_Jump",
+      "file": "jumpingJacks-1.jpg",
+      "frames": [
+        "Feet together, arms by his sides",
+        "Mid-jump, arms out to the sides",
+        "Feet wide, hands together overhead",
+        "Mid-jump back, arms out to the sides"
+      ]
+    },
+    "armCircles": {
+      "match": "close",
+      "source": "Arm_Circles",
+      "frame": 0,
+      "notes": "Arms straight out to the sides; add motion arcs.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Arm_Circles",
+      "file": "armCircles-0.jpg",
+      "frames": [
+        "Arms straight out to the sides",
+        "Arms swinging forward and up",
+        "Arms straight overhead",
+        "Arms swinging back down"
+      ]
+    },
+    "neckRolls": {
+      "match": "near",
+      "source": "Side_Neck_Stretch",
+      "frame": 1,
+      "notes": "Head tilted ear to shoulder; no hand pulling the head.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Side_Neck_Stretch",
+      "file": "neckRolls-1.jpg"
+    },
+    "hipCircles": {
+      "match": "none",
+      "source": null,
+      "frame": null,
+      "reference": null,
+      "notes": "No photo. Standing, both feet flat on the floor shoulder-width apart, hands on hips, hips pushed out to one side as if mid-circle. Do not lift a leg."
+    },
+    "torsoTwists": {
+      "match": "near",
+      "source": "Torso_Rotation",
+      "frame": 1,
+      "notes": "Remove the exercise ball; arms loose, rotating from the waist.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Torso_Rotation",
+      "file": "torsoTwists-1.jpg"
+    },
+    "highKnees": {
+      "match": "none",
+      "source": null,
+      "frame": null,
+      "reference": null,
+      "notes": "No photo. Running in place, one knee driven to hip height, hands up in guard."
+    },
+    "shadowBoxing": {
+      "match": "none",
+      "source": null,
+      "frame": null,
+      "reference": "src/media/punches/LHJ.png",
+      "notes": "No photo. Fighter in stance throwing a light jab, no target.",
+      "frames": [
+        "In boxing stance, guard up",
+        "Throwing a left jab",
+        "Throwing a right cross",
+        "Throwing a left hook"
+      ]
+    },
+    "pushUps": {
+      "match": "close",
+      "source": "Pushups",
+      "frame": 0,
+      "notes": "",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Pushups",
+      "file": "pushUps-0.jpg"
+    },
+    "squats": {
+      "match": "close",
+      "source": "Bodyweight_Squat",
+      "frame": 1,
+      "notes": "Bottom of the squat.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Bodyweight_Squat",
+      "file": "squats-1.jpg"
+    },
+    "reverseLunges": {
+      "match": "close",
+      "source": "Crossover_Reverse_Lunge",
+      "frame": 1,
+      "notes": "Step straight back, not crossed over.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Crossover_Reverse_Lunge",
+      "file": "reverseLunges-1.jpg"
+    },
+    "jumpSquats": {
+      "match": "close",
+      "source": "Freehand_Jump_Squat",
+      "frame": 0,
+      "notes": "Show the jump: feet off the floor, arms driving up.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Freehand_Jump_Squat",
+      "file": "jumpSquats-0.jpg",
+      "frames": [
+        "Standing upright",
+        "Deep squat, arms swung back",
+        "Jumping up, feet off the floor, arms driving up",
+        "Landing softly in a half squat"
+      ]
+    },
+    "powerPushUps": {
+      "match": "close",
+      "source": "Plyo_Push-up",
+      "frame": 1,
+      "notes": "Hands off the floor at the top.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Plyo_Push-up",
+      "file": "powerPushUps-1.jpg",
+      "frames": [
+        "High plank, arms straight",
+        "Chest lowered close to the floor",
+        "Pushing up hard, both hands off the floor",
+        "Landing back in high plank, elbows soft"
+      ]
+    },
+    "burpees": {
+      "match": "none",
+      "source": null,
+      "frame": null,
+      "reference": null,
+      "notes": "No photo. Show only the jump at the top of the burpee: arms straight overhead, feet just off the floor, body upright.",
+      "frames": [
+        "Standing upright, arms by his sides",
+        "Squatting down, both hands flat on the floor",
+        "Jumping both feet back, hands on the floor, legs in the air",
+        "High plank, arms straight",
+        "Chest lowered to the floor",
+        "Pushing back up to a high plank",
+        "Feet jumped back in to a squat, hands still on the floor",
+        "Jumping straight up, arms overhead, feet off the floor"
+      ]
+    },
+    "mountainClimbers": {
+      "match": "close",
+      "source": "Mountain_Climbers",
+      "frame": 0,
+      "notes": "",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Mountain_Climbers",
+      "file": "mountainClimbers-0.jpg",
+      "frames": [
+        "High plank",
+        "Right knee driven to the chest",
+        "High plank",
+        "Left knee driven to the chest"
+      ]
+    },
+    "squatThrusts": {
+      "match": "none",
+      "source": null,
+      "frame": null,
+      "reference": null,
+      "notes": "No photo. Plank with feet jumping in toward the hands.",
+      "frames": [
+        "Standing upright",
+        "Bending down, hands reaching for the floor",
+        "Squatting, hands flat on the floor",
+        "Jumping both feet back, legs in the air",
+        "High plank, arms straight",
+        "Jumping both feet forward, legs in the air",
+        "Landed in a squat, hands still on the floor",
+        "Rising back to standing"
+      ]
+    },
+    "runInPlace": {
+      "match": "none",
+      "source": null,
+      "frame": null,
+      "reference": null,
+      "notes": "No photo. Sprinting in place, arms pumping."
+    },
+    "plank": {
+      "match": "close",
+      "source": "Plank",
+      "frame": 1,
+      "notes": "Forearm plank (frame 0 is the setup).",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Plank",
+      "file": "plank-1.jpg"
+    },
+    "russianTwists": {
+      "match": "none",
+      "source": null,
+      "frame": null,
+      "notes": "No photo (the reference photos pushed a light background into the drawing). Seated on the floor, leaning back about 45 degrees, knees bent, feet just off the floor, hands clasped in front of the chest.",
+      "sourceUrl": null,
+      "file": null,
+      "frames": [
+        "Seated, leaning back, feet off the floor, hands together in front",
+        "Shoulders twisted to his left",
+        "Facing forward again",
+        "Shoulders twisted to his right"
+      ]
+    },
+    "legRaises": {
+      "match": "near",
+      "source": "Flat_Bench_Lying_Leg_Raise",
+      "frame": 1,
+      "notes": "Move from the bench to the floor; straight legs raised.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Flat_Bench_Lying_Leg_Raise",
+      "file": "legRaises-1.jpg"
+    },
+    "sitUps": {
+      "match": "close",
+      "source": "Sit-Up",
+      "frame": 1,
+      "notes": "Top of the sit-up.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Sit-Up",
+      "file": "sitUps-1.jpg"
+    },
+    "hollowHold": {
+      "match": "none",
+      "source": null,
+      "frame": null,
+      "reference": null,
+      "notes": "No photo. On the back, legs at 45°, shoulder blades off the floor, arms reaching past the head."
+    },
+    "vUps": {
+      "match": "near",
+      "source": "Jackknife_Sit-Up",
+      "frame": 1,
+      "notes": "Single-leg version: one leg up, opposite hand reaching to that foot.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Jackknife_Sit-Up",
+      "file": "vUps-1.jpg",
+      "frames": [
+        "Lying flat, arms overhead, legs straight",
+        "Right hand reaching to the raised left foot",
+        "Lying flat again",
+        "Left hand reaching to the raised right foot"
+      ]
+    },
+    "plankRotations": {
+      "match": "near",
+      "source": "Push_Up_to_Side_Plank",
+      "frame": 1,
+      "notes": "Neither frame shows the side plank clearly; draw a side plank with the top arm reaching up.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Push_Up_to_Side_Plank",
+      "file": "plankRotations-1.jpg",
+      "frames": [
+        "High plank, side view",
+        "Weight shifting onto the right hand",
+        "Rotating open, left hand lifting off the floor",
+        "Side plank on the right hand, left arm straight up",
+        "Back in high plank",
+        "Weight shifting onto the left hand",
+        "Rotating open, right hand lifting off the floor",
+        "Side plank on the left hand, right arm straight up"
+      ]
+    },
+    "boxerSitUps": {
+      "match": "near",
+      "source": "Sit-Up",
+      "frame": 1,
+      "notes": "Add boxing gloves and a jab thrown at the top of the sit-up.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Sit-Up",
+      "file": "boxerSitUps-1.jpg",
+      "frames": [
+        "Lying on his back, knees bent, gloves at the chin",
+        "Curling up, shoulders off the floor",
+        "Halfway up",
+        "Sitting up tall, gloves at the chin",
+        "Throwing a left jab",
+        "Throwing a right cross",
+        "Gloves back at the chin, starting to lower",
+        "Halfway back down"
+      ]
+    },
+    "shoulderStretch": {
+      "match": "close",
+      "source": "Shoulder_Stretch",
+      "frame": 1,
+      "notes": "Arm pulled across the chest.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Shoulder_Stretch",
+      "file": "shoulderStretch-1.jpg"
+    },
+    "tricepStretch": {
+      "match": "close",
+      "source": "Triceps_Stretch",
+      "frame": 1,
+      "notes": "",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Triceps_Stretch",
+      "file": "tricepStretch-1.jpg"
+    },
+    "chestStretch": {
+      "match": "near",
+      "source": "Chest_And_Front_Of_Shoulder_Stretch",
+      "frame": 1,
+      "notes": "Standing side-on, one arm straight back at shoulder height with the palm flat as if against an invisible wall, chest turned away from that arm. Do not draw the wall or any stick.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Chest_And_Front_Of_Shoulder_Stretch",
+      "file": "chestStretch-1.jpg"
+    },
+    "quadStretch": {
+      "match": "near",
+      "source": "Standing_Elevated_Quad_Stretch",
+      "frame": 0,
+      "notes": "Source has the foot on a bench; ours is standing, heel pulled to the glute by hand.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Standing_Elevated_Quad_Stretch",
+      "file": "quadStretch-0.jpg"
+    },
+    "figureFour": {
+      "match": "close",
+      "source": "Ankle_On_The_Knee",
+      "frame": 1,
+      "notes": "Lying on the back, ankle over the opposite knee, pulling the leg in.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Ankle_On_The_Knee",
+      "file": "figureFour-1.jpg"
+    },
+    "hamstringReach": {
+      "match": "close",
+      "source": "Seated_Floor_Hamstring_Stretch",
+      "frame": 1,
+      "notes": "Both legs straight, reaching for the toes.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Seated_Floor_Hamstring_Stretch",
+      "file": "hamstringReach-1.jpg"
+    },
+    "butterfly": {
+      "match": "close",
+      "source": "Groin_and_Back_Stretch",
+      "frame": 0,
+      "notes": "Seated upright, soles of the feet pressed together, knees dropped out to the sides, both hands holding his feet.",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Groin_and_Back_Stretch",
+      "file": "butterfly-0.jpg"
+    },
+    "childsPose": {
+      "match": "close",
+      "source": "Childs_Pose",
+      "frame": 1,
+      "notes": "",
+      "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Childs_Pose",
+      "file": "childsPose-1.jpg"
+    }
+  },
+  "frameSheet": "Exercises with \"frames\" are drawn as one sheet (same man, same scale and camera in every panel) and cut into frames the app cycles through: 4 frames on a 2x2 square sheet, 8 frames on a 4x2 landscape sheet for multi-step moves."
+}

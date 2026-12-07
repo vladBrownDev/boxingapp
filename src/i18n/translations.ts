@@ -1,3 +1,5 @@
+import { trainingDe, trainingEn, trainingEs, trainingFr, trainingRu } from './trainingTranslations';
+
 export type Locale = 'en' | 'es' | 'fr' | 'de' | 'ru';
 
 export const LOCALES: { code: Locale; label: string }[] = [
@@ -54,7 +56,7 @@ const en = {
   'dashboard.emptyRecent': 'No workouts yet. Start one above to see your history here.',
   'dashboard.roundsFallback_one': '{{count}} round',
   'dashboard.roundsFallback_other': '{{count}} rounds',
-  'dashboard.workoutMeta': '{{minutes}} min × {{rounds}} rounds',
+  'dashboard.workoutMeta': '{{minutes}} min · {{volume}}',
   'dashboard.premiumTitle': 'Unlock Premium',
   'dashboard.premiumDesc': '100+ combos · Advanced stats · Custom builder',
 
@@ -93,13 +95,13 @@ const en = {
   'stats.dayStreak': 'Training Streak',
 
   'workoutList.headerTitle': 'Workouts',
-  'workoutList.meta': '{{rounds}} rounds · {{minutes}} min',
+  'workoutList.meta': '{{volume}} · {{minutes}} min',
   'workoutList.yourWorkouts': 'Your workouts',
   'workoutList.programs': 'Programs',
   'workoutList.create': 'Create workout',
-  'workoutList.createHint': 'Build your own from combos and rests',
+  'workoutList.createHint': 'Build your own from combos, exercises and rests',
 
-  'workoutSetup.summary': '{{rounds}} rounds · {{duration}} total',
+  'workoutSetup.summary': '{{volume}} · {{duration}} total',
   'workoutSetup.roundDuration': 'Round duration',
   'workoutSetup.restDuration': 'Rest duration',
   'workoutSetup.combosTitle': 'Combos in this workout',
@@ -112,7 +114,7 @@ const en = {
   'editor.namePlaceholder': 'e.g. Morning bag work',
   'editor.level': 'Level',
   'editor.segments': 'Segments',
-  'editor.empty': 'Add a combo to start building your workout. Combos can follow each other directly or be split by rests.',
+  'editor.empty': 'Add a combo or exercise to start building your workout. Blocks can follow each other directly or be split by rests.',
   'editor.addCombo': '+ Combo',
   'editor.addRest': '+ Rest',
   'editor.changeCombo': 'Edits the combo moves',
@@ -120,7 +122,7 @@ const en = {
   'editor.moveDown': 'Move down',
   'editor.remove': 'Remove',
   'editor.save': 'Save workout',
-  'editor.saveHint': 'Give it a name and add at least one combo.',
+  'editor.saveHint': 'Give it a name and add at least one combo or exercise.',
   'editor.delete': 'Delete workout',
   'editor.deleteTitle': 'Delete this workout?',
   'editor.deleteMessage': 'Your training history stays.',
@@ -159,7 +161,7 @@ const en = {
 
   'tip.mixItUp': "Don't just repeat the combo over and over. Picture a real opponent: mix in jabs, footwork and defensive moves between combos.",
   'player.doneTitle': 'Workout Complete!',
-  'player.doneSubtitle': '{{rounds}} rounds · {{name}}',
+  'player.doneSubtitle': '{{volume}} · {{name}}',
   'player.doneBtn': 'Done',
 
   'timer.title': 'Round Timer',
@@ -271,6 +273,8 @@ const en = {
   'defense.SB': 'Step Back',
   'defense.WL': 'Load Left Leg',
   'defense.WR': 'Load Right Leg',
+
+  ...trainingEn,
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -321,7 +325,7 @@ const es: Dict = {
   'dashboard.emptyRecent': 'Aún no hay entrenamientos. Empieza uno arriba para ver tu historial aquí.',
   'dashboard.roundsFallback_one': '{{count}} asalto',
   'dashboard.roundsFallback_other': '{{count}} asaltos',
-  'dashboard.workoutMeta': '{{minutes}} min × {{rounds}} asaltos',
+  'dashboard.workoutMeta': '{{minutes}} min · {{volume}}',
   'dashboard.premiumTitle': 'Desbloquea Premium',
   'dashboard.premiumDesc': '+100 combos · Estadísticas avanzadas · Creador personalizado',
 
@@ -360,13 +364,13 @@ const es: Dict = {
   'stats.dayStreak': 'Racha',
 
   'workoutList.headerTitle': 'Entrenamientos',
-  'workoutList.meta': '{{rounds}} asaltos · {{minutes}} min',
+  'workoutList.meta': '{{volume}} · {{minutes}} min',
   'workoutList.yourWorkouts': 'Tus entrenamientos',
   'workoutList.programs': 'Programas',
   'workoutList.create': 'Crear entrenamiento',
-  'workoutList.createHint': 'Crea el tuyo con combos y descansos',
+  'workoutList.createHint': 'Crea el tuyo con combos, ejercicios y descansos',
 
-  'workoutSetup.summary': '{{rounds}} asaltos · {{duration}} total',
+  'workoutSetup.summary': '{{volume}} · {{duration}} total',
   'workoutSetup.roundDuration': 'Duración del asalto',
   'workoutSetup.restDuration': 'Duración del descanso',
   'workoutSetup.combosTitle': 'Combos en este entrenamiento',
@@ -379,7 +383,7 @@ const es: Dict = {
   'editor.namePlaceholder': 'p. ej. Saco por la mañana',
   'editor.level': 'Nivel',
   'editor.segments': 'Segmentos',
-  'editor.empty': 'Añade un combo para empezar. Los combos pueden ir seguidos o separados por descansos.',
+  'editor.empty': 'Añade un combo o un ejercicio para empezar. Los bloques pueden ir seguidos o separados por descansos.',
   'editor.addCombo': '+ Combo',
   'editor.addRest': '+ Descanso',
   'editor.changeCombo': 'Edita los movimientos del combo',
@@ -387,7 +391,7 @@ const es: Dict = {
   'editor.moveDown': 'Bajar',
   'editor.remove': 'Quitar',
   'editor.save': 'Guardar entrenamiento',
-  'editor.saveHint': 'Ponle un nombre y añade al menos un combo.',
+  'editor.saveHint': 'Ponle un nombre y añade al menos un combo o ejercicio.',
   'editor.delete': 'Eliminar entrenamiento',
   'editor.deleteTitle': '¿Eliminar este entrenamiento?',
   'editor.deleteMessage': 'Tu historial de entrenamiento se conserva.',
@@ -426,7 +430,7 @@ const es: Dict = {
 
   'tip.mixItUp': "No repitas el combo una y otra vez. Imagina un rival real: mete jabs, juego de pies y movimientos defensivos entre combos.",
   'player.doneTitle': '¡Entrenamiento Completado!',
-  'player.doneSubtitle': '{{rounds}} asaltos · {{name}}',
+  'player.doneSubtitle': '{{volume}} · {{name}}',
   'player.doneBtn': 'Listo',
 
   'timer.title': 'Temporizador de asaltos',
@@ -538,6 +542,8 @@ const es: Dict = {
   'defense.SB': 'Paso Atrás',
   'defense.WL': 'Cargar Pierna Izquierda',
   'defense.WR': 'Cargar Pierna Derecha',
+
+  ...trainingEs,
 };
 
 const fr: Dict = {
@@ -584,7 +590,7 @@ const fr: Dict = {
   'dashboard.emptyRecent': "Aucun entraînement pour l'instant. Commencez-en un ci-dessus pour voir votre historique ici.",
   'dashboard.roundsFallback_one': '{{count}} round',
   'dashboard.roundsFallback_other': '{{count}} rounds',
-  'dashboard.workoutMeta': '{{minutes}} min × {{rounds}} rounds',
+  'dashboard.workoutMeta': '{{minutes}} min · {{volume}}',
   'dashboard.premiumTitle': 'Débloquer Premium',
   'dashboard.premiumDesc': '+100 combos · Statistiques avancées · Créateur personnalisé',
 
@@ -623,13 +629,13 @@ const fr: Dict = {
   'stats.dayStreak': 'Série',
 
   'workoutList.headerTitle': 'Entraînements',
-  'workoutList.meta': '{{rounds}} rounds · {{minutes}} min',
+  'workoutList.meta': '{{volume}} · {{minutes}} min',
   'workoutList.yourWorkouts': 'Vos entraînements',
   'workoutList.programs': 'Programmes',
   'workoutList.create': 'Créer un entraînement',
-  'workoutList.createHint': 'Composez le vôtre avec combos et repos',
+  'workoutList.createHint': 'Créez le vôtre avec combos, exercices et repos',
 
-  'workoutSetup.summary': '{{rounds}} rounds · {{duration}} au total',
+  'workoutSetup.summary': '{{volume}} · {{duration}} au total',
   'workoutSetup.roundDuration': 'Durée du round',
   'workoutSetup.restDuration': 'Durée du repos',
   'workoutSetup.combosTitle': 'Combos de cet entraînement',
@@ -642,7 +648,7 @@ const fr: Dict = {
   'editor.namePlaceholder': 'ex. Sac du matin',
   'editor.level': 'Niveau',
   'editor.segments': 'Segments',
-  'editor.empty': 'Ajoutez un combo pour commencer. Les combos peuvent s\'enchaîner directement ou être séparés par des repos.',
+  'editor.empty': 'Ajoutez un combo ou un exercice pour commencer. Les blocs peuvent s\'enchaîner directement ou être séparés par des repos.',
   'editor.addCombo': '+ Combo',
   'editor.addRest': '+ Repos',
   'editor.changeCombo': 'Modifie les mouvements du combo',
@@ -650,7 +656,7 @@ const fr: Dict = {
   'editor.moveDown': 'Descendre',
   'editor.remove': 'Retirer',
   'editor.save': 'Enregistrer',
-  'editor.saveHint': 'Donnez-lui un nom et ajoutez au moins un combo.',
+  'editor.saveHint': 'Donnez-lui un nom et ajoutez au moins un combo ou un exercice.',
   'editor.delete': 'Supprimer l\'entraînement',
   'editor.deleteTitle': 'Supprimer cet entraînement ?',
   'editor.deleteMessage': 'Votre historique est conservé.',
@@ -689,7 +695,7 @@ const fr: Dict = {
 
   'tip.mixItUp': "Ne répétez pas le combo en boucle. Imaginez un vrai adversaire : placez des jabs, du jeu de jambes et des mouvements défensifs entre les combos.",
   'player.doneTitle': 'Entraînement Terminé !',
-  'player.doneSubtitle': '{{rounds}} rounds · {{name}}',
+  'player.doneSubtitle': '{{volume}} · {{name}}',
   'player.doneBtn': 'Terminé',
 
   'timer.title': 'Minuteur de rounds',
@@ -801,6 +807,8 @@ const fr: Dict = {
   'defense.SB': 'Pas en Arrière',
   'defense.WL': 'Charge Jambe Gauche',
   'defense.WR': 'Charge Jambe Droite',
+
+  ...trainingFr,
 };
 
 const de: Dict = {
@@ -847,7 +855,7 @@ const de: Dict = {
   'dashboard.emptyRecent': 'Noch keine Trainings. Starte oben eins, um hier deinen Verlauf zu sehen.',
   'dashboard.roundsFallback_one': '{{count}} Runde',
   'dashboard.roundsFallback_other': '{{count}} Runden',
-  'dashboard.workoutMeta': '{{minutes}} Min × {{rounds}} Runden',
+  'dashboard.workoutMeta': '{{minutes}} Min · {{volume}}',
   'dashboard.premiumTitle': 'Premium freischalten',
   'dashboard.premiumDesc': '100+ Kombos · Erweiterte Statistiken · Eigener Builder',
 
@@ -886,13 +894,13 @@ const de: Dict = {
   'stats.dayStreak': 'Trainingsserie',
 
   'workoutList.headerTitle': 'Trainings',
-  'workoutList.meta': '{{rounds}} Runden · {{minutes}} Min',
+  'workoutList.meta': '{{volume}} · {{minutes}} Min',
   'workoutList.yourWorkouts': 'Deine Workouts',
   'workoutList.programs': 'Programme',
   'workoutList.create': 'Workout erstellen',
-  'workoutList.createHint': 'Stell dein eigenes aus Kombos und Pausen zusammen',
+  'workoutList.createHint': 'Stell dein eigenes aus Kombos, Übungen und Pausen zusammen',
 
-  'workoutSetup.summary': '{{rounds}} Runden · {{duration}} gesamt',
+  'workoutSetup.summary': '{{volume}} · {{duration}} gesamt',
   'workoutSetup.roundDuration': 'Rundendauer',
   'workoutSetup.restDuration': 'Pausendauer',
   'workoutSetup.combosTitle': 'Kombos in diesem Training',
@@ -905,7 +913,7 @@ const de: Dict = {
   'editor.namePlaceholder': 'z. B. Sandsack am Morgen',
   'editor.level': 'Stufe',
   'editor.segments': 'Abschnitte',
-  'editor.empty': 'Füge eine Kombo hinzu, um loszulegen. Kombos können direkt aufeinander folgen oder durch Pausen getrennt sein.',
+  'editor.empty': 'Füge eine Kombo oder Übung hinzu, um loszulegen. Blöcke können direkt aufeinander folgen oder durch Pausen getrennt sein.',
   'editor.addCombo': '+ Kombo',
   'editor.addRest': '+ Pause',
   'editor.changeCombo': 'Bearbeitet die Bewegungen der Kombo',
@@ -913,7 +921,7 @@ const de: Dict = {
   'editor.moveDown': 'Nach unten',
   'editor.remove': 'Entfernen',
   'editor.save': 'Workout speichern',
-  'editor.saveHint': 'Gib ihm einen Namen und füge mindestens eine Kombo hinzu.',
+  'editor.saveHint': 'Gib ihm einen Namen und füge mindestens eine Kombo oder Übung hinzu.',
   'editor.delete': 'Workout löschen',
   'editor.deleteTitle': 'Dieses Workout löschen?',
   'editor.deleteMessage': 'Dein Trainingsverlauf bleibt erhalten.',
@@ -952,7 +960,7 @@ const de: Dict = {
 
   'tip.mixItUp': "Wiederhole nicht nur stur die Kombination. Stell dir einen echten Gegner vor: Streu zwischen den Kombinationen Jabs, Beinarbeit und Abwehrbewegungen ein.",
   'player.doneTitle': 'Training abgeschlossen!',
-  'player.doneSubtitle': '{{rounds}} Runden · {{name}}',
+  'player.doneSubtitle': '{{volume}} · {{name}}',
   'player.doneBtn': 'Fertig',
 
   'timer.title': 'Rundentimer',
@@ -1064,6 +1072,8 @@ const de: Dict = {
   'defense.SB': 'Schritt Zurück',
   'defense.WL': 'Linkes Bein Laden',
   'defense.WR': 'Rechtes Bein Laden',
+
+  ...trainingDe,
 };
 
 const ru: Dict = {
@@ -1110,7 +1120,7 @@ const ru: Dict = {
   'dashboard.emptyRecent': 'Пока нет тренировок. Начните одну выше, чтобы увидеть историю здесь.',
   'dashboard.roundsFallback_one': '{{count}} раунд',
   'dashboard.roundsFallback_other': '{{count}} раундов',
-  'dashboard.workoutMeta': '{{minutes}} мин × {{rounds}} раундов',
+  'dashboard.workoutMeta': '{{minutes}} мин · {{volume}}',
   'dashboard.premiumTitle': 'Открыть Premium',
   'dashboard.premiumDesc': '100+ комбинаций · Расширенная статистика · Свой конструктор',
 
@@ -1149,13 +1159,13 @@ const ru: Dict = {
   'stats.dayStreak': 'Серия тренировок',
 
   'workoutList.headerTitle': 'Тренировки',
-  'workoutList.meta': '{{rounds}} раундов · {{minutes}} мин',
+  'workoutList.meta': '{{volume}} · {{minutes}} мин',
   'workoutList.yourWorkouts': 'Ваши тренировки',
   'workoutList.programs': 'Программы',
   'workoutList.create': 'Создать тренировку',
-  'workoutList.createHint': 'Соберите свою из комбинаций и отдыха',
+  'workoutList.createHint': 'Соберите свою из комбинаций, упражнений и отдыха',
 
-  'workoutSetup.summary': '{{rounds}} раундов · {{duration}} всего',
+  'workoutSetup.summary': '{{volume}} · {{duration}} всего',
   'workoutSetup.roundDuration': 'Длительность раунда',
   'workoutSetup.restDuration': 'Длительность отдыха',
   'workoutSetup.combosTitle': 'Комбинации в этой тренировке',
@@ -1168,7 +1178,7 @@ const ru: Dict = {
   'editor.namePlaceholder': 'напр. Утро на мешке',
   'editor.level': 'Уровень',
   'editor.segments': 'Отрезки',
-  'editor.empty': 'Добавьте комбинацию, чтобы начать. Комбинации могут идти подряд или разделяться отдыхом.',
+  'editor.empty': 'Добавьте комбинацию или упражнение, чтобы начать. Блоки могут идти подряд или разделяться отдыхом.',
   'editor.addCombo': '+ Комбинация',
   'editor.addRest': '+ Отдых',
   'editor.changeCombo': 'Изменяет движения комбинации',
@@ -1176,7 +1186,7 @@ const ru: Dict = {
   'editor.moveDown': 'Ниже',
   'editor.remove': 'Удалить',
   'editor.save': 'Сохранить тренировку',
-  'editor.saveHint': 'Дайте название и добавьте хотя бы одну комбинацию.',
+  'editor.saveHint': 'Дайте название и добавьте хотя бы одну комбинацию или упражнение.',
   'editor.delete': 'Удалить тренировку',
   'editor.deleteTitle': 'Удалить эту тренировку?',
   'editor.deleteMessage': 'История тренировок сохранится.',
@@ -1215,7 +1225,7 @@ const ru: Dict = {
 
   'tip.mixItUp': "Не повторяйте одну и ту же комбинацию без остановки. Представьте реального соперника: добавляйте джебы, работу ног и защитные движения между комбинациями.",
   'player.doneTitle': 'Тренировка завершена!',
-  'player.doneSubtitle': '{{rounds}} раундов · {{name}}',
+  'player.doneSubtitle': '{{volume}} · {{name}}',
   'player.doneBtn': 'Готово',
 
   'timer.title': 'Таймер раундов',
@@ -1327,6 +1337,8 @@ const ru: Dict = {
   'defense.SB': 'Шаг назад',
   'defense.WL': 'Загрузка левой ноги',
   'defense.WR': 'Загрузка правой ноги',
+
+  ...trainingRu,
 };
 
 export const translations: Record<Locale, Dict> = { en, es, fr, de, ru };

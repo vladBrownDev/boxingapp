@@ -12,14 +12,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePreventRemove } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import ComboBuilder, { ComboDraft } from '../components/ComboBuilder';
+import ExercisePicker from '../components/ExercisePicker';
 import { ComboLevel, getComboName } from '../data/combos';
+import { getExerciseById, getExerciseCategoryLabel, getExerciseName } from '../data/exercises';
 import { describeMove, stepForStance } from '../data/punchNotation';
 import {
   ComboSegment,
-  countRounds,
   DEFAULT_COMBO_SECONDS,
+  DEFAULT_EXERCISE_SECONDS,
+  exercise,
+  formatWorkoutVolume,
   getSegmentCombo,
   getSegmentsTotalSeconds,
+  isWorkSegment,
   rest,
   SEGMENT_LIMITS,
   Workout,
@@ -40,7 +45,8 @@ const NAME_MAX_LENGTH = 40;
 /** Segment plus a stable key, so rows keep their identity while being reordered. */
 type EditorSegment = WorkoutSegment & { key: string };
 
-/** What the combo builder is open for: a new combo segment, or editing an existing one. */
+/** What the combo builder / exercise picker is open for: a new segment, or changing an
+ * existing one. */
 type BuilderTarget = { kind: 'add' } | { kind: 'edit'; key: string };
 
 /** Where to go once the editor is allowed to close (set after save / delete). */
@@ -87,14 +93,16 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
   );
   const [builderTarget, setBuilderTarget] = useState<BuilderTarget | null>(null);
   const [builderDraft, setBuilderDraft] = useState<ComboDraft | null>(null);
+  const [pickerTarget, setPickerTarget] = useState<BuilderTarget | null>(null);
   const [exitAction, setExitAction] = useState<ExitAction | null>(null);
   const scrollRef = useRef<ScrollView>(null);
 
   const plainSegments = useMemo(() => segments.map(stripKey), [segments]);
-  const rounds = countRounds(plainSegments);
+  const combosCount = plainSegments.filter(s => s.type === 'combo').length;
+  const hasWork = plainSegments.some(isWorkSegment);
   const totalSeconds = getSegmentsTotalSeconds(plainSegments);
   const trimmedName = name.trim();
-  const canSave = trimmedName.length > 0 && rounds > 0;
+  const canSave = trimmedName.length > 0 && hasWork;
 
   const isDirty = useMemo(() => {
     const initial = {
@@ -172,7 +180,7 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
 
   const openNewCombo = () => {
     setBuilderTarget({ kind: 'add' });
-    setBuilderDraft({ name: t('builder.defaultName', { n: rounds + 1 }), sequence: [] });
+    setBuilderDraft({ name: t('builder.defaultName', { n: combosCount + 1 }), sequence: [] });
   };
 
   const openEditCombo = (segment: EditorSegment & ComboSegment) => {
@@ -218,6 +226,30 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
               }
             : s,
         ),
+      );
+    }
+  };
+
+  const pickedExerciseId = (() => {
+    if (pickerTarget?.kind !== 'edit') {
+      return undefined;
+    }
+    const segment = segments.find(s => s.key === pickerTarget.key);
+    return segment?.type === 'exercise' ? segment.exerciseId : undefined;
+  })();
+
+  const handlePickExercise = (exerciseId: string) => {
+    const target = pickerTarget;
+    setPickerTarget(null);
+    if (!target) {
+      return;
+    }
+    if (target.kind === 'add') {
+      setSegments(prev => [...prev, withKey(exercise(exerciseId, DEFAULT_EXERCISE_SECONDS))]);
+      requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+    } else {
+      setSegments(prev =>
+        prev.map(s => (s.key === target.key && s.type === 'exercise' ? { ...s, exerciseId } : s)),
       );
     }
   };
@@ -309,7 +341,10 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
             <Text style={styles.sectionTitle}>{t('editor.segments')}</Text>
             {segments.length > 0 && (
               <Text style={styles.summaryText}>
-                {t('workoutSetup.summary', { rounds, duration: formatDuration(totalSeconds) })}
+                {t('workoutSetup.summary', {
+                  volume: formatWorkoutVolume(t, plainSegments),
+                  duration: formatDuration(totalSeconds),
+                })}
               </Text>
             )}
           </View>
@@ -322,6 +357,8 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
             <View style={styles.listCard}>
               {segments.map((segment, index) => {
                 const segmentCombo = segment.type === 'combo' ? getSegmentCombo(segment) : undefined;
+                const segmentExercise =
+                  segment.type === 'exercise' ? getExerciseById(segment.exerciseId) : undefined;
                 const limits = SEGMENT_LIMITS[segment.type];
                 return (
                   <View key={segment.key} style={[styles.segmentRow, index > 0 && styles.segmentRowRule]}>
@@ -340,6 +377,22 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
                           {segmentCombo && (
                             <Text style={styles.segmentMeta} numberOfLines={1}>
                               {segmentCombo.sequence.map(step => describeMove(t, stepForStance(step, stance))).join(' · ')}
+                            </Text>
+                          )}
+                        </TouchableOpacity>
+                      ) : segment.type === 'exercise' ? (
+                        <TouchableOpacity
+                          style={styles.segmentInfo}
+                          activeOpacity={0.7}
+                          accessibilityHint={t('editor.changeExercise')}
+                          onPress={() => setPickerTarget({ kind: 'edit', key: segment.key })}>
+                          <Text style={styles.segmentName} numberOfLines={1}>
+                            {segmentExercise ? getExerciseName(t, segmentExercise) : '—'}
+                            <Text style={styles.segmentChevron}>  ›</Text>
+                          </Text>
+                          {segmentExercise && (
+                            <Text style={styles.segmentMeta} numberOfLines={1}>
+                              {getExerciseCategoryLabel(t, segmentExercise.category)}
                             </Text>
                           )}
                         </TouchableOpacity>
@@ -410,10 +463,22 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
               style={styles.addButton}
               activeOpacity={0.8}
               onPress={openNewCombo}>
-              <Text style={styles.addButtonText}>{t('editor.addCombo')}</Text>
+              <Text style={styles.addButtonText} numberOfLines={1} adjustsFontSizeToFit>
+                {t('editor.addCombo')}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.addButton}
+              activeOpacity={0.8}
+              onPress={() => setPickerTarget({ kind: 'add' })}>
+              <Text style={styles.addButtonText} numberOfLines={1} adjustsFontSizeToFit>
+                {t('editor.addExercise')}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.addButton} activeOpacity={0.8} onPress={addRest}>
-              <Text style={styles.addButtonText}>{t('editor.addRest')}</Text>
+              <Text style={styles.addButtonText} numberOfLines={1} adjustsFontSizeToFit>
+                {t('editor.addRest')}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -443,6 +508,14 @@ export default function WorkoutEditorScreen({ navigation, route }: Props) {
         isEditing={builderTarget?.kind === 'edit'}
         onSave={handleSaveCombo}
         onCancel={closeBuilder}
+      />
+
+      <ExercisePicker
+        visible={pickerTarget !== null}
+        selectedId={pickedExerciseId}
+        isEditing={pickerTarget?.kind === 'edit'}
+        onPick={handlePickExercise}
+        onCancel={() => setPickerTarget(null)}
       />
     </View>
   );
@@ -641,6 +714,7 @@ const styles = StyleSheet.create({
   addButton: {
     flex: 1,
     height: 48,
+    paddingHorizontal: 8,
     borderRadius: radius.card,
     backgroundColor: colors.raised,
     alignItems: 'center',

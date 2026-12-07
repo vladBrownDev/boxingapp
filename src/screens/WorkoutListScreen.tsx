@@ -2,12 +2,15 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getComboName } from '../data/combos';
+import { getExerciseName } from '../data/exercises';
 import {
-  countRounds,
+  formatWorkoutVolume,
   getWorkoutCombos,
   getWorkoutDurationMinutes,
+  getWorkoutExercises,
   getWorkoutName,
   Workout,
+  WORKOUT_CATEGORIES,
   WORKOUTS,
 } from '../data/workouts';
 import { useCustomWorkouts } from '../hooks/useCustomWorkouts';
@@ -51,8 +54,17 @@ export default function WorkoutListScreen({ navigation }: Props) {
         </TouchableOpacity>
         {customWorkouts.map(renderWorkoutCard)}
 
-        <Text style={[styles.sectionTitle, styles.sectionTitleSpaced]}>{t('workoutList.programs')}</Text>
-        {WORKOUTS.map(renderWorkoutCard)}
+        {WORKOUT_CATEGORIES.map(category => {
+          const programs = WORKOUTS.filter(w => (w.category ?? 'boxing') === category);
+          return programs.length === 0 ? null : (
+            <React.Fragment key={category}>
+              <Text style={[styles.sectionTitle, styles.sectionTitleSpaced]}>
+                {t(`workoutList.category.${category}` as TranslationKey)}
+              </Text>
+              {programs.map(renderWorkoutCard)}
+            </React.Fragment>
+          );
+        })}
         <View style={styles.scrollPad} />
       </ScrollView>
 
@@ -60,7 +72,10 @@ export default function WorkoutListScreen({ navigation }: Props) {
   );
 
   function renderWorkoutCard(workout: Workout) {
-    const combos = getWorkoutCombos(workout);
+    const contents = [
+      ...getWorkoutCombos(workout).map(c => getComboName(t, c)),
+      ...getWorkoutExercises(workout).map(e => getExerciseName(t, e)),
+    ];
     return (
       <TouchableOpacity
         key={workout.id}
@@ -77,17 +92,18 @@ export default function WorkoutListScreen({ navigation }: Props) {
         </View>
         <Text style={styles.cardMeta}>
           {t('workoutList.meta', {
-            rounds: countRounds(workout.segments),
+            volume: formatWorkoutVolume(t, workout.segments),
             minutes: getWorkoutDurationMinutes(workout),
           })}
         </Text>
         <Text style={styles.cardCombos} numberOfLines={1}>
-          {combos.map(c => getComboName(t, c)).join(' · ')}
+          {contents.join(' · ')}
         </Text>
       </TouchableOpacity>
     );
   }
 }
+
 
 const styles = StyleSheet.create({
   container: {

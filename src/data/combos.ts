@@ -67,6 +67,53 @@ export const COMBOS: Combo[] = [
     level: 'Advanced',
     sequence: ['LHJ', 'RHC', 'LHH', 'LBH', 'RHU'],
   },
+  // Standard numbered combos (1 jab, 2 cross, 3 lead hook, 4 rear hook,
+  // 5 lead uppercut, 6 rear uppercut) as taught in heavy bag classes.
+  {
+    id: 'combo-jab-head-body-cross',
+    level: 'Beginner',
+    sequence: ['LHJ', 'LBJ', 'RHC'],
+  },
+  {
+    id: 'combo-1-2-3-2',
+    level: 'Intermediate',
+    sequence: ['LHJ', 'RHC', 'LHH', 'RHC'],
+  },
+  {
+    id: 'combo-2-3-2',
+    level: 'Intermediate',
+    sequence: ['RHC', 'LHH', 'RHC'],
+  },
+  {
+    id: 'combo-four-punch',
+    level: 'Intermediate',
+    sequence: ['LHJ', 'RHC', 'LHH', 'RHU'],
+  },
+  {
+    id: 'combo-double-hook-cross',
+    level: 'Intermediate',
+    sequence: ['LHH', 'LHH', 'RHC'],
+  },
+  {
+    id: 'combo-body-hook-head-hook',
+    level: 'Intermediate',
+    sequence: ['LBH', 'LHH', 'RHC'],
+  },
+  {
+    id: 'combo-1-6-3-2',
+    level: 'Advanced',
+    sequence: ['LHJ', 'RHU', 'LHH', 'RHC'],
+  },
+  {
+    id: 'combo-1-2-5-2-3',
+    level: 'Advanced',
+    sequence: ['LHJ', 'RHC', 'LHU', 'RHC', 'LHH'],
+  },
+  {
+    id: 'combo-jab-cross-slip-uppercut',
+    level: 'Advanced',
+    sequence: ['LHJ', 'RHC', 'SL', 'LHU'],
+  },
 ];
 
 export function getComboById(id: string): Combo | undefined {
