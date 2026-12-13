@@ -163,6 +163,8 @@ const en = {
   'player.resume': 'Resume',
   'player.addRest': '+15 Seconds',
   'player.tip': 'Tip',
+  'player.guideHint': 'Tap a punch to see how to throw it',
+  'player.bodyShort': 'body',
 
   'tip.mixItUp': "Don't just repeat the combo over and over. Picture a real opponent: mix in jabs, footwork and defensive moves between combos.",
   'player.doneTitle': 'Workout Complete!',
@@ -479,6 +481,8 @@ const es: Dict = {
   'player.resume': 'Continuar',
   'player.addRest': '+15 segundos',
   'player.tip': 'Consejo',
+  'player.guideHint': 'Toca un golpe para ver cómo lanzarlo',
+  'player.bodyShort': 'cuerpo',
 
   'tip.mixItUp': "No repitas el combo una y otra vez. Imagina un rival real: mete jabs, juego de pies y movimientos defensivos entre combos.",
   'player.doneTitle': '¡Entrenamiento Completado!',
@@ -791,6 +795,8 @@ const fr: Dict = {
   'player.resume': 'Reprendre',
   'player.addRest': '+15 secondes',
   'player.tip': 'Conseil',
+  'player.guideHint': 'Touchez un coup pour voir comment le porter',
+  'player.bodyShort': 'corps',
 
   'tip.mixItUp': "Ne répétez pas le combo en boucle. Imaginez un vrai adversaire : placez des jabs, du jeu de jambes et des mouvements défensifs entre les combos.",
   'player.doneTitle': 'Entraînement Terminé !',
@@ -1103,6 +1109,8 @@ const de: Dict = {
   'player.resume': 'Weiter',
   'player.addRest': '+15 Sekunden',
   'player.tip': 'Tipp',
+  'player.guideHint': 'Tipp auf einen Schlag, um zu sehen, wie er geht',
+  'player.bodyShort': 'Körper',
 
   'tip.mixItUp': "Wiederhole nicht nur stur die Kombination. Stell dir einen echten Gegner vor: Streu zwischen den Kombinationen Jabs, Beinarbeit und Abwehrbewegungen ein.",
   'player.doneTitle': 'Training abgeschlossen!',
@@ -1415,6 +1423,8 @@ const ru: Dict = {
   'player.resume': 'Продолжить',
   'player.addRest': '+15 секунд',
   'player.tip': 'Совет',
+  'player.guideHint': 'Нажмите на удар, чтобы узнать, как его наносить',
+  'player.bodyShort': 'корпус',
 
   'tip.mixItUp': "Не повторяйте одну и ту же комбинацию без остановки. Представьте реального соперника: добавляйте джебы, работу ног и защитные движения между комбинациями.",
   'player.doneTitle': 'Тренировка завершена!',

@@ -7,7 +7,7 @@ import { playBell } from '../audio/bell';
 import ExerciseIllustration from '../components/ExerciseIllustration';
 import NotificationPrompt from '../components/NotificationPrompt';
 import { useConfirmExitOnBack } from '../hooks/useConfirmExitOnBack';
-import PunchIllustration from '../components/PunchIllustration';
+import ComboTiles, { comboLine } from '../components/ComboTiles';
 import { ComboInfo, getComboName } from '../data/combos';
 import {
   Exercise,
@@ -17,7 +17,7 @@ import {
   getExerciseDescription,
   getExerciseName,
 } from '../data/exercises';
-import { describeMove, getStepPunch, stepForStance } from '../data/punchNotation';
+import { PunchCode, stepForStance } from '../data/punchNotation';
 import { useStance } from '../stance/StanceContext';
 import { pickRandomTip } from '../data/tips';
 import {
@@ -286,6 +286,14 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
     : countRounds(segmentsSoFar);
   const progressCurrent = Math.min(progressTotal, Math.max(1, progressSoFar));
   const firstWork = segments.find(isWorkSegment);
+  // Punch tiles open the technique guide whenever there's time to read: the prep countdown,
+  // rest (previewing the next combo) or while paused. Never mid-round.
+  const showGuideHint = activeWork?.kind === 'combo' && (isPaused || state.phase === 'ready');
+  const openGuide = (code: PunchCode) => {
+    // Reading takes a while; don't let the rest run out meanwhile. It stays paused on return.
+    setIsPaused(true);
+    navigation.navigate('PunchGuide', { code });
+  };
   const phaseLabelKey = isWork ? 'player.work' : isRest ? 'player.rest' : 'player.ready';
   const phaseLabelStyle = isWork ? styles.phaseLabelWork : isRest ? styles.phaseLabelRest : styles.phaseLabelReady;
 
@@ -320,22 +328,14 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
             {isWork ? t('player.currentCombo') : t('player.nextUp')}
           </Text>
           <Text style={styles.comboName}>{getComboName(t, activeWork.combo)}</Text>
-          <View style={styles.chipsRow}>
-            {activeWork.combo.sequence.map(orthodoxStep => stepForStance(orthodoxStep, stance)).map((step, index) => {
-              const punch = getStepPunch(step);
-              return (
-                <View key={`${step}-${index}`} style={styles.chip}>
-                  <View style={styles.chipBadge}>
-                    <Text style={styles.chipBadgeText}>{index + 1}</Text>
-                  </View>
-                  {punch ? <PunchIllustration punch={punch} size={108} /> : <View style={styles.chipArtEmpty} />}
-                  <Text style={styles.chipLabel} numberOfLines={2}>
-                    {describeMove(t, step)}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+          <Text style={styles.comboLine}>
+            {comboLine(t, activeWork.combo.sequence.map(step => stepForStance(step, stance)))}
+          </Text>
+          <ComboTiles
+            steps={activeWork.combo.sequence.map(step => stepForStance(step, stance))}
+            interactive={!isWork || isPaused}
+            onOpenGuide={openGuide}
+          />
         </View>
       ) : activeWork?.kind === 'exercise' ? (
         <View style={styles.comboSection}>
@@ -367,13 +367,17 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
         <View style={styles.comboSection} />
       )}
 
-      {!isWork && (
-        <Text style={styles.tipText}>
-          <Text style={styles.tipLabel}>{t('player.tip')}: </Text>
-          {/* Before an exercise, its own form cue is the most useful tip (and keeps the card
-              short enough to leave room for this line). */}
-          {activeWork?.kind === 'exercise' ? getExerciseCue(t, activeWork.exercise) : t(tipKey)}
-        </Text>
+      {showGuideHint ? (
+        <Text style={styles.tipText}>{t('player.guideHint')}</Text>
+      ) : (
+        !isWork && (
+          <Text style={styles.tipText}>
+            <Text style={styles.tipLabel}>{t('player.tip')}: </Text>
+            {/* Before an exercise, its own form cue is the most useful tip (and keeps the card
+                short enough to leave room for this line). */}
+            {activeWork?.kind === 'exercise' ? getExerciseCue(t, activeWork.exercise) : t(tipKey)}
+          </Text>
+        )
       )}
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
@@ -393,6 +397,9 @@ export default function WorkoutPlayerScreen({ navigation, route }: Props) {
   );
 }
 
+/** Side margin of the player: kept narrow so the combo tiles get as much width as possible. */
+const SIDE = 12;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -401,7 +408,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: SIDE + 4,
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.rule,
@@ -464,11 +471,12 @@ const styles = StyleSheet.create({
     color: colors.muted,
     lineHeight: 20,
     textAlign: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: SIDE + 8,
+    paddingTop: 8,
   },
   comboSection: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: SIDE,
     gap: 6,
   },
   comboSectionLabel: {
@@ -481,7 +489,14 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.text,
     textAlign: 'center',
-    marginBottom: 14,
+  },
+  // The sequence in short names, big enough to read from a couple of metres away mid-round.
+  comboLine: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.text,
+    textAlign: 'center',
+    marginBottom: 12,
   },
   exerciseCard: {
     alignSelf: 'center',
@@ -518,58 +533,10 @@ const styles = StyleSheet.create({
     color: colors.muted,
     textAlign: 'center',
   },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 16,
-  },
-  chip: {
-    position: 'relative',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.control,
-    padding: 14,
-    gap: 8,
-    width: 136,
-  },
-  chipArtEmpty: {
-    width: 108,
-    height: 108,
-    borderRadius: radius.card,
-    backgroundColor: colors.raised,
-  },
-  // Step order within the combo: data, not decoration, so it stays neutral.
-  chipBadge: {
-    position: 'absolute',
-    top: -10,
-    left: -10,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.raised,
-    borderWidth: 2,
-    borderColor: colors.ground,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1,
-  },
-  chipBadgeText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  chipLabel: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.text,
-    textAlign: 'center',
-    lineHeight: 17,
-  },
   footer: {
     flexDirection: 'row',
     gap: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: SIDE,
     paddingTop: 12,
   },
   extendRestButton: {
