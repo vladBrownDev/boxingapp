@@ -1,6 +1,7 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PunchCode } from '../data/punchNotation';
 import { RoundTimerConfig } from '../data/roundTimer';
 import { Workout } from '../data/workouts';
 import { WorkoutRunConfig } from '../screens/WorkoutSetupScreen';
@@ -29,6 +30,11 @@ export type RootStackParamList = {
   TimerRun: { config: RoundTimerConfig };
   /** Premium subscription offer, shown as a modal over whatever opened it. */
   Paywall: undefined;
+  /** Technique guide: the list of punches and exercises. */
+  Guide: { tab?: 'punches' | 'exercises' } | undefined;
+  /** A punch's guide page. `code` is the punch as the user throws it in their own stance. */
+  PunchGuide: { code: PunchCode };
+  ExerciseGuide: { exerciseId: string };
 };
 
 /** Props for a tab screen: it can switch tabs and also push root-stack pages. */

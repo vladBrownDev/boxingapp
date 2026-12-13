@@ -7,8 +7,10 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ExerciseIllustration from '../components/ExerciseIllustration';
 import HeartIcon from '../components/HeartIcon';
 import WeekStrip from '../components/WeekStrip';
+import { EXERCISES } from '../data/exercises';
 import { getPunchLabel, punchCodeForStance } from '../data/punchNotation';
 import { isWorkoutLocked, usePremium } from '../premium/PremiumContext';
 import { useStance } from '../stance/StanceContext';
@@ -178,6 +180,33 @@ export default function DashboardScreen({ navigation }: Props) {
           )}
         </View>
 
+        {/* Technique guide: the exercise how-tos, with a link to the whole guide */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{t('guide.title')}</Text>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Guide')}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button">
+              <Text style={styles.seeAll}>{t('guide.seeAll')}</Text>
+            </TouchableOpacity>
+          </View>
+          <TouchableOpacity
+            style={styles.guideExercises}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            onPress={() => navigation.navigate('Guide', { tab: 'exercises' })}>
+            <ExerciseIllustration exerciseId="burpees" size={48} />
+            <View style={styles.guideExercisesText}>
+              <Text style={styles.premiumTitle}>{t('guide.exercisesCard')}</Text>
+              <Text style={styles.premiumDesc}>
+                {t('guide.exercisesCardMeta', { count: EXERCISES.length })}
+              </Text>
+            </View>
+            <View style={styles.chevron} />
+          </TouchableOpacity>
+        </View>
+
         {/* Premium Banner (hidden once subscribed) */}
         {!isPremium && (
           <TouchableOpacity
@@ -259,6 +288,31 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...type.section,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  seeAll: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.muted,
+  },
+
+  // Technique guide
+  guideExercises: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  guideExercisesText: {
+    flex: 1,
+    gap: 2,
   },
 
   // Suggested workout

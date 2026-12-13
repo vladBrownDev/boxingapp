@@ -21,6 +21,9 @@ import { LanguageProvider } from './src/i18n/LanguageContext';
 import NotificationSync from './src/notifications/NotificationSync';
 import { PremiumProvider } from './src/premium/PremiumContext';
 import PaywallScreen from './src/screens/PaywallScreen';
+import GuideScreen from './src/screens/GuideScreen';
+import PunchGuideScreen from './src/screens/PunchGuideScreen';
+import ExerciseGuideScreen from './src/screens/ExerciseGuideScreen';
 import { StanceProvider } from './src/stance/StanceContext';
 import BottomNav, { ROUTE_TABS, TAB_ROUTES } from './src/components/BottomNav';
 import { RootStackParamList, TabParamList } from './src/navigation/types';
@@ -83,6 +86,9 @@ export default function App() {
             <Stack.Screen name="WorkoutPlayer" component={WorkoutPlayerScreen} options={ACTIVE_SESSION_OPTIONS} />
             <Stack.Screen name="TimerRun" component={TimerRunScreen} options={ACTIVE_SESSION_OPTIONS} />
             <Stack.Screen name="Paywall" component={PaywallScreen} options={{ presentation: 'modal' }} />
+            <Stack.Screen name="Guide" component={GuideScreen} />
+            <Stack.Screen name="PunchGuide" component={PunchGuideScreen} />
+            <Stack.Screen name="ExerciseGuide" component={ExerciseGuideScreen} />
           </Stack.Navigator>
         </NavigationContainer>
         </PremiumProvider>

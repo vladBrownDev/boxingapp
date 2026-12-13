@@ -1,3 +1,8 @@
+import { guideUiDe } from './guide/de';
+import { guideUiEn } from './guide/en';
+import { guideUiEs } from './guide/es';
+import { guideUiFr } from './guide/fr';
+import { guideUiRu } from './guide/ru';
 import { trainingDe, trainingEn, trainingEs, trainingFr, trainingRu } from './trainingTranslations';
 
 export type Locale = 'en' | 'es' | 'fr' | 'de' | 'ru';
@@ -279,6 +284,7 @@ const en = {
   'defense.WR': 'Load Right Leg',
 
   ...trainingEn,
+  ...guideUiEn,
 
   'premium.title': 'PunchFactory Premium',
   'premium.subtitle': 'Train without limits.',
@@ -594,6 +600,7 @@ const es: Dict = {
   'defense.WR': 'Cargar Pierna Derecha',
 
   ...trainingEs,
+  ...guideUiEs,
 
   'premium.title': 'PunchFactory Premium',
   'premium.subtitle': 'Entrena sin límites.',
@@ -905,6 +912,7 @@ const fr: Dict = {
   'defense.WR': 'Charge Jambe Droite',
 
   ...trainingFr,
+  ...guideUiFr,
 
   'premium.title': 'PunchFactory Premium',
   'premium.subtitle': 'Entraînez-vous sans limites.',
@@ -1216,6 +1224,7 @@ const de: Dict = {
   'defense.WR': 'Rechtes Bein Laden',
 
   ...trainingDe,
+  ...guideUiDe,
 
   'premium.title': 'PunchFactory Premium',
   'premium.subtitle': 'Trainiere ohne Grenzen.',
@@ -1527,6 +1536,7 @@ const ru: Dict = {
   'defense.WR': 'Загрузка правой ноги',
 
   ...trainingRu,
+  ...guideUiRu,
 
   'premium.title': 'PunchFactory Premium',
   'premium.subtitle': 'Тренируйся без ограничений.',

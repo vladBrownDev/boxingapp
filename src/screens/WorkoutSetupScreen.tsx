@@ -170,7 +170,12 @@ export default function WorkoutSetupScreen({ navigation, route }: Props) {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('workoutSetup.exercisesTitle')}</Text>
             {exercises.map(exercise => (
-              <View key={exercise.id} style={[styles.comboCard, styles.exerciseRow]}>
+              <TouchableOpacity
+                key={exercise.id}
+                style={[styles.comboCard, styles.exerciseRow]}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                onPress={() => navigation.navigate('ExerciseGuide', { exerciseId: exercise.id })}>
                 <ExerciseIllustration exerciseId={exercise.id} size={56} />
                 <View style={styles.exerciseInfo}>
                   <View style={styles.exerciseTop}>
@@ -181,7 +186,7 @@ export default function WorkoutSetupScreen({ navigation, route }: Props) {
                   </View>
                   <Text style={styles.comboSequence}>{getExerciseDescription(t, exercise)}</Text>
                 </View>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
         )}

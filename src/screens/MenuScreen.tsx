@@ -184,6 +184,13 @@ export default function MenuScreen({ navigation }: Props) {
         </TouchableOpacity>
 
         <Text style={[styles.sectionLabel, styles.sectionSpacing]}>{t('menu.training')}</Text>
+        <TouchableOpacity
+          style={[styles.row, styles.guideRow]}
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate('Guide')}>
+          <Text style={styles.rowLabel}>{t('menu.guide')}</Text>
+          <View style={styles.chevron} />
+        </TouchableOpacity>
         <View style={[styles.group, styles.daysSection]}>
           <Text style={styles.rowLabel}>{t('menu.trainingDays')}</Text>
           <WeekdayPicker selected={trainingDays} onChange={updateTrainingDays} />
@@ -444,6 +451,9 @@ const styles = StyleSheet.create({
 
   stanceGroup: {
     marginTop: 16,
+  },
+  guideRow: {
+    marginBottom: 16,
   },
   modalBackdrop: {
     flex: 1,
